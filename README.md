@@ -27,17 +27,19 @@ Die App ist eine reine Webseite: Sie läuft komplett im Browser, braucht keinen 
 
 Wo was steht:
 
-- **Forscherfragen:** Suche nach `class="frage"`.
+- **Forscherfragen:** Suche nach `class="ff"`.
 - **Merke-Kästen:** Suche nach `class="merke"`.
 - **Erklärungen der Fachbegriffe** (Pop-ups): Suche nach `const GLOSSAR`. Jeder Eintrag hat die Form `trend: ['Titel', 'Erklärung'],` – nur den Text in den Anführungszeichen ändern.
-- **Kurz-Check-Fragen:** Suche nach `mc($('#lc`.
-- **Farben:** ganz oben in der Datei, z. B. `--warm` (Rot), `--cold` (Blau), `--akzent` (Türkis), `--brand` (Dunkelblau).
+- **Erklärungen zu den Analyseverfahren** (Seitenleiste „Erklärung“ und Seite „Hilfe“): Suche nach `data-lp="`.
+- **Fragen zum Testen:** Suche nach `mc($('#lc`.
+- **Farben:** ganz oben in der Datei, z. B. `--brand` (Dunkelblau, Knöpfe und Leiste), `--akzent` (Türkis, Navigation und Erklärungen), `--frage` (Orange, Fragen). `--warm` (Rot) und `--cold` (Blau) sind nur für warm/kalt in den Daten gedacht.
 
 Jede Änderung wird gespeichert und kann im Reiter „History“ der Datei wieder rückgängig gemacht werden. Größere Änderungen an Diagrammen oder Rechnungen am besten nicht direkt hier, sondern mit Hilfe vornehmen – ein falsches Zeichen im Programmteil kann die ganze Seite lahmlegen.
 
 ## Daten
 
 - **Quelle:** Deutscher Wetterdienst, Climate Data Center (https://opendata.dwd.de/climate_environment/CDC/), Lizenz CC BY 4.0: tägliche Klimadaten aller Stationen (Tagesmittel, Höchst- und Tiefsttemperatur, Niederschlag) sowie Gebietsmittel für Deutschland und die Bundesländer.
+- **Orte und Postleitzahlen** für die Ortssuche (`docs/data/orte.json`): GeoNames (https://www.geonames.org/), Lizenz CC BY 4.0, aufbereitet aus dem Datensatz zauberware/postal-codes-json-xml-csv.
 - **Karlsruher Klimareihe 1779–2022:** aus der ursprünglichen Karlsruher Klima-App (`tools/Die_Klimareihe.csv`).
 - **Aktualisierung:** automatisch am 15. Februar und 15. August. Von Hand: Reiter **Actions** → **App bauen und DWD-Daten aktualisieren** → **Run workflow**. Der Ablauf dauert etwa 10–20 Minuten.
 - **Regeln:** Ein Monatsmittel gilt, wenn höchstens 3 Tage fehlen; ein Jahreswert, wenn alle 12 Monate gültig sind. Niederschlagssummen gelten, wenn höchstens 1 Tag im Monat fehlt. Lücken werden nicht aufgefüllt.
