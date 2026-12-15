@@ -1,6 +1,6 @@
 # Klima-App Deutschland
 
-Eine Lern-App für Schulklassen (Klasse 5–10): Die Schüler*innen wählen auf einer Karte eine Wetterstation des Deutschen Wetterdienstes und untersuchen Temperatur, Schwellentage und Niederschlag – mit Trend, Temperaturanomalie, Warming Stripes, Zeitscheiben, Stationsvergleich und Lerneinheiten mit Übungen.
+Eine Lern-App für Schulklassen (Klasse 10-13): Die Schüler*innen wählen auf einer Karte eine Wetterstation des Deutschen Wetterdienstes und untersuchen Temperatur, Schwellentage und Niederschlag – mit Trend, Temperaturanomalie, Warming Stripes, Zeitscheiben, Stationsvergleich und Lerneinheiten mit Übungen.
 
 Weiterentwicklung der Karlsruher Klima-App (R/Shiny) von Kay Burger, Engin Kardas und Tobias Ludwig.
 
