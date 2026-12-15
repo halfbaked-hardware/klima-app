@@ -1,0 +1,62 @@
+name: App bauen und DWD-Daten aktualisieren
+
+# Holt die Programmbibliotheken, laedt die Klimadaten des Deutschen Wetterdienstes
+# und legt alles in docs/ ab. Laeuft
+#  - automatisch, wenn sich etwas im Ordner tools/ aendert,
+#  - automatisch am 15. Februar und 15. August (neue Daten),
+#  - jederzeit von Hand: Reiter "Actions" -> diesen Ablauf waehlen -> "Run workflow".
+on:
+  push:
+    branches: [main]
+    paths: ['tools/**', '.github/workflows/app-bauen.yml']
+  schedule:
+    - cron: '17 3 15 2,8 *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: app-bauen
+  cancel-in-progress: false
+
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Bibliotheken und Schrift holen
+        run: |
+          mkdir -p /tmp/npm && cd /tmp/npm && npm init -y > /dev/null
+          npm install --no-audit --no-fund plotly.js-cartesian-dist-min@2.35.2 leaflet@1.9.4 world-atlas@2.0.2 topojson-client@3.1.0 @fontsource/lato@5.1.1
+          cd "$GITHUB_WORKSPACE"
+          mkdir -p docs/lib/fonts docs/data
+          cp /tmp/npm/node_modules/plotly.js-cartesian-dist-min/plotly-cartesian.min.js docs/lib/
+          cp /tmp/npm/node_modules/leaflet/dist/leaflet.js /tmp/npm/node_modules/leaflet/dist/leaflet.css docs/lib/
+          cp /tmp/npm/node_modules/@fontsource/lato/files/lato-latin-{300,400,700}-normal.woff2 docs/lib/fonts/
+          cp /tmp/npm/node_modules/@fontsource/lato/LICENSE docs/lib/fonts/OFL-Lato.txt
+          NODE_PATH=/tmp/npm/node_modules node tools/grenzen.js docs/data/grenzen.json
+      - name: DWD-Daten herunterladen
+        run: |
+          pip install pandas numpy
+          python tools/dwd_laden.py /tmp/dwd
+      - name: Daten fuer die App aufbereiten
+        run: |
+          rm -rf docs/data/s docs/data/d
+          python tools/aufbereiten.py /tmp/dwd tools/Die_Klimareihe.csv docs/data
+          python tools/buendeln.py docs/data
+          touch docs/.nojekyll
+      - name: Speichern
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          git diff --cached --quiet || git commit -m "App gebaut, DWD-Daten aktualisiert ($(date +%Y-%m-%d))"
+          git push

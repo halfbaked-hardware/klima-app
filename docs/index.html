@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klima-App Deutschland</title>
+<meta name="claude:search" content="Interaktive Lern-App für Schulklassen zu Klimadaten aus ganz Deutschland. Man wählt auf einer Karte eine Wetterstation des Deutschen Wetterdienstes und untersucht Temperatur, Schwellentage und Niederschlag mit Trends, Anomalien und Warming Stripes. Mit Lerneinheiten, die jedes Verfahren am Beispiel der Karlsruher Klimareihe erklären. Rot-blaues Streifendesign im Stil der Klimastreifen.">
+<link rel="stylesheet" href="lib/leaflet.css">
+<style>
+@font-face{font-family:Lato;font-weight:300;font-display:swap;src:url(lib/fonts/lato-latin-300-normal.woff2) format("woff2")}
+@font-face{font-family:Lato;font-weight:400;font-display:swap;src:url(lib/fonts/lato-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Lato;font-weight:700;font-display:swap;src:url(lib/fonts/lato-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16202b);--ink:light-dark(#2c3e50,#e3e9ef);--muted:light-dark(#7b8a8b,#9aa9b8);--line:light-dark(#dce4ec,#2b3a4b);--panel:light-dark(#ecf0f1,#1f2c3a);--brand:light-dark(#2c3e50,#22313f);--brand-dark:light-dark(#1a252f,#141d27);--akzent:light-dark(#18bc9c,#2fd3b3);--warm:light-dark(#e74c3c,#ff6f61);--cold:light-dark(#3498db,#5dade2);--mid:light-dark(#18bc9c,#2fd3b3);--land:light-dark(#f7f9fa,#1f2c3a);--nachbar:light-dark(#e1e7eb,#111922);--ok:light-dark(#18bc9c,#2fd3b3);--warn:light-dark(#f39c12,#f5b041)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Lato,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0 0 .45em;font-weight:400}h2{font-size:clamp(26px,3.2vw,32px)}h3{font-size:19px;font-weight:700}
+p{margin:.3em 0 .9em;max-width:75ch}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--akzent);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 18px;border-radius:4px;border:0;background:var(--brand);color:#fff;font-size:15px;text-decoration:none}
+.btn:hover{filter:brightness(1.12)}.btn:disabled{opacity:.4;cursor:default;filter:none}
+.btn.primary{background:var(--warm)}.btn.hell{background:#95a5a6}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{min-height:40px;padding:6px 14px;border-radius:4px;border:0;background:var(--panel);font-size:15px}
+.seg button:hover{background:var(--line)}
+.seg button[aria-pressed=true]{background:var(--brand);color:#fff}
+.hint{color:var(--muted);font-size:14px}
+.chart{width:100%;height:380px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:14px 0}
+.kpi{border:1px solid var(--line);border-top:3px solid var(--brand);border-radius:4px;padding:10px 16px}
+.kpi b{display:block;font-size:32px;font-weight:300;line-height:1.2}.kpi span{font-size:14px;color:var(--muted)}
+.warmtxt{color:var(--warm)}.coldtxt{color:var(--cold)}
+.frage{border-left:4px solid var(--cold);background:light-dark(#eaf4fb,#1b2f42);padding:12px 16px;border-radius:0 4px 4px 0;margin:16px 0}
+.frage strong{display:block;color:var(--cold)}
+.merke{border:1px solid var(--line);border-left:4px solid var(--akzent);border-radius:0 4px 4px 0;padding:10px 14px;margin:6px 0 10px;background:var(--bg)}
+.merke::before{content:"Merke";display:block;font-size:12px;font-weight:700;color:var(--akzent);text-transform:none;margin-bottom:2px}
+.begriff{all:unset;cursor:help;color:inherit;font-weight:700;border-bottom:2px dotted var(--akzent)}
+.begriff:hover,.begriff:focus-visible{color:var(--akzent)}
+#glossar{position:absolute;z-index:1000;max-width:min(340px,calc(100vw - 24px));background:var(--bg);border:1px solid var(--line);border-top:3px solid var(--akzent);border-radius:4px;box-shadow:0 6px 20px rgba(0,0,0,.18);padding:12px 14px;font-size:15px}
+#glossar b{display:block;margin-bottom:2px}
+.check{border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:0 4px 4px 0;padding:12px 16px;margin:18px 0;background:var(--bg)}
+.check-kopf{display:flex;align-items:center;gap:8px;color:var(--warn);font-size:14px}
+.check-kopf svg{width:22px;height:22px}
+.check-frage{font-weight:700;margin:6px 0 8px}
+.check-opt{display:flex;flex-wrap:wrap;gap:8px}
+.check-opt button{min-height:42px;padding:6px 16px;border-radius:4px;border:2px solid var(--line);background:var(--bg);font-size:15px}
+.check-opt button:hover:not(:disabled){border-color:var(--brand)}
+.check-opt button.richtig{border-color:var(--ok);background:var(--ok);color:#fff;opacity:1}
+.check-opt button.falsch{border-color:var(--warm);color:var(--warm);text-decoration:line-through;opacity:.8}
+.check-opt button:disabled{cursor:default}
+.check-fb{margin:10px 0 0;font-size:15px}.check-fb:empty{display:none}
+.check-fb.ok{color:var(--ok)}.check-fb.nein{color:var(--warm)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips span{background:var(--panel);border-radius:4px;padding:4px 10px;font-weight:700}
+.eingabe{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin:8px 0}
+.eingabe input{width:80px;min-height:40px;font-size:16px;padding:4px 8px;border-radius:4px;border:2px solid var(--line);background:var(--bg);text-align:right}
+.eingabe input.richtig{border-color:var(--ok)}.eingabe input.falsch{border-color:var(--warm)}
+#lStreifen rect{cursor:pointer}
+#glossar button{position:absolute;top:4px;right:4px;border:0;background:transparent;width:32px;height:32px;font-size:18px;color:var(--muted)}
+.fbtn{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:4px 14px 4px 4px;border:0;border-radius:999px;background:light-dark(#eaf4fb,#1b2f42);color:var(--cold);font-size:15px;font-weight:700}
+.fbtn svg{width:34px;height:34px;flex:none}
+.fbtn:hover{filter:brightness(.97)}
+.fbtn[aria-expanded=true]{background:var(--cold);color:#fff}
+.fbtn[aria-expanded=true] svg circle{fill:#fff}.fbtn[aria-expanded=true] svg path{stroke:var(--cold)}.fbtn[aria-expanded=true] svg .punkt{fill:var(--cold)}
+@keyframes wink{0%,100%{transform:rotate(0)}30%{transform:rotate(-12deg)}60%{transform:rotate(10deg)}}
+.fbtn[aria-expanded=false] svg{animation:wink 1.2s ease 0.6s 2}
+.kopfknoepfe{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.frage{animation:auf .25s ease}@keyframes auf{from{opacity:0;transform:translateY(-4px)}}
+
+.banner{background:light-dark(#fef5e7,#3a2c10);border-left:4px solid var(--warn);border-radius:0 4px 4px 0;padding:12px 16px;margin:12px 0}
+.hidden{display:none!important}
+.streifenlabel{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:14px;color:var(--muted);padding-top:4px}
+table{border-collapse:collapse;font-size:15px}td,th{padding:7px 14px;text-align:right}th{border-bottom:2px solid var(--line);font-weight:700}tbody tr:nth-child(odd){background:var(--panel)}td:first-child,th:first-child{text-align:left}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){.chart{height:300px}.kpi b{font-size:26px}}
+</style>
+</head>
+<body>
+
+<style>
+header.top{background:var(--brand);color:#fff}
+header.top .wrap{display:flex;flex-wrap:wrap;align-items:stretch;gap:0 18px;min-height:60px}
+header.top .name{display:flex;align-items:center;font-size:20px;color:#fff;text-decoration:none;margin-right:auto}
+nav.haupt{display:flex;flex-wrap:wrap}
+nav.haupt a{color:#fff;text-decoration:none;padding:0 15px;min-height:60px;display:flex;align-items:center;font-size:15px}
+nav.haupt a:hover{color:var(--akzent)}
+nav.haupt a[aria-current=page]{background:var(--brand-dark);color:var(--akzent)}
+nav.haupt a.aus{opacity:.4;pointer-events:none}
+.chip{align-self:center;font-size:14px;color:#b4bcc2}
+.chip b{color:#fff;font-weight:400}
+.streifen{display:block;width:100%;height:14px}
+@media(max-width:800px){header.top .wrap{padding-bottom:6px}nav.haupt a,header.top .name{min-height:46px;padding:0 10px}header.top .name{padding:0}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <a class="name" href="#start">Klima-App Deutschland</a>
+    <span class="chip hidden" id="chipStation"></span>
+    <nav class="haupt" aria-label="Bereiche">
+      <a href="#start" data-v="start">Station wählen</a>
+      <a href="#daten" data-v="daten" class="aus">Klimareihe</a>
+      <a href="#analysen" data-v="analysen" class="aus">Analysen</a>
+      <a href="#lernen" data-v="lernen">Hilfe zu den Analyseverfahren</a>
+    </nav>
+  </div>
+  <svg class="streifen" id="heroStreifen" role="img" aria-label="Warming Stripes für Deutschland"></svg>
+</header>
+
+<!-- ================= START ================= -->
+<style>
+.startbox{position:relative}
+#karte{height:calc(100vh - 74px);min-height:540px;background:var(--nachbar)}
+.leaflet-container{font:inherit;background:var(--nachbar)}
+.stadt{pointer-events:none}
+.stadt span{position:absolute;left:7px;top:-9px;white-space:nowrap;font-size:13px;font-weight:700;color:var(--ink);text-shadow:0 0 3px var(--bg),0 0 3px var(--bg),0 0 5px var(--bg)}
+.stadt i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:1px;background:var(--ink);outline:1.5px solid var(--bg)}
+.stadt.t1 span{font-size:14px}
+#karte.zklein .stadt.t2{display:none}
+.stname{pointer-events:none}.stname span{position:absolute;left:8px;top:-8px;white-space:nowrap;font-size:12px;color:var(--muted);text-shadow:0 0 3px var(--bg),0 0 3px var(--bg)}
+
+.willkommen{position:absolute;top:20px;left:20px;z-index:500;width:360px;max-height:calc(100% - 40px);overflow-y:auto;background:var(--bg);border-radius:4px;box-shadow:0 4px 18px rgba(0,0,0,.22);padding:20px 22px}
+.willkommen h2{font-weight:300;font-size:30px}
+.willkommen p{font-size:15px}
+.kartenfilter{margin:10px 0 4px}
+.legende{display:grid;gap:2px;font-size:13px;color:var(--muted);margin:6px 0 4px}
+.legende i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.suche{position:relative}
+.suche input{width:100%;min-height:44px;padding:8px 12px;border-radius:4px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.suche input:focus{border-color:var(--brand)}
+.treffer{list-style:none;margin:4px 0 0;padding:0;border-radius:4px;overflow:hidden}
+.treffer li+li{border-top:1px solid var(--line)}
+.treffer button{width:100%;text-align:left;min-height:44px;padding:8px 12px;border:0;background:var(--panel)}
+.treffer button:hover{background:var(--line)}
+.stinfo{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+.stinfo h3{font-size:20px}
+.stinfo dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:8px 0 14px;font-size:15px}
+.stinfo dt{color:var(--muted)}.stinfo dd{margin:0}
+.guete{display:inline-block;border-radius:3px;padding:2px 8px;font-size:13px;color:#fff}
+@media(max-width:800px){#karte{height:58vh;min-height:360px}.willkommen{position:static;width:auto;max-height:none;box-shadow:none;padding:18px 20px}}
+</style>
+<main>
+<section id="v-start" data-view>
+  <div class="startbox">
+    <div id="karte" aria-label="Karte der Wetterstationen"></div>
+    <div class="willkommen">
+      <h2>Herzlich willkommen!</h2>
+      <p>In dieser App kannst du Klimadaten aus ganz Deutschland untersuchen. Der Deutsche Wetterdienst misst an über tausend Orten jeden Tag die Temperatur und den Niederschlag. Welche Station ist am nächsten zu deiner Schule oder deinem Zuhause?</p>
+      <div class="suche">
+        <label for="sucheInput" class="hint">Station suchen</label>
+        <input id="sucheInput" type="search" placeholder="z. B. Karlsruhe, Hamburg, Zugspitze" autocomplete="off">
+        <ul class="treffer" id="treffer"></ul>
+      </div>
+      <div class="kartenfilter seg" role="group" aria-label="Filter">
+        <button id="fAktiv" aria-pressed="false">Nur heute aktive</button>
+        <button id="fLang" aria-pressed="false">Mind. 30 Jahre</button>
+      </div>
+      <div class="legende">
+        <span><i style="background:var(--brand)"></i>70 Jahre Messdaten und mehr</span>
+        <span><i style="background:var(--akzent)"></i>30 bis 69 Jahre</span>
+        <span><i style="background:#b4bcc2"></i>unter 30 Jahre</span>
+        <span><i style="background:var(--warm)"></i>Karlsruher Klimareihe seit 1779</span>
+      </div>
+      <div class="stinfo" id="stinfo"><p class="hint" id="ladeStart">Lade Stationen …</p></div>
+      <p class="hint" style="margin-top:14px">Der farbige Streifen ganz oben zeigt die Temperatur in Deutschland von <span id="heroVon"></span> bis <span id="heroBis"></span>: Jeder Streifen ist ein Jahr – blau kühler, rot wärmer als 1961–1990.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DATEN ================= -->
+<style>
+.kopf{padding:26px 0 4px}
+.glide{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:6px 0 18px}
+.punkte{display:flex;gap:8px}.punkte i{width:10px;height:10px;border-radius:50%;background:var(--line)}.punkte i.an{background:var(--brand)}
+.schirm{max-width:900px;margin:0 auto}
+</style>
+<section id="v-daten" data-view class="hidden">
+  <div class="wrap">
+    <div class="kopf"><h2 id="datenTitel">Die Messdaten</h2><div id="datenBanner"></div></div>
+    <div class="glide">
+      <button class="btn hell" id="dZurueck">Zurück</button>
+      <div class="punkte" aria-hidden="true"><i class="an"></i><i></i></div>
+      <button class="btn" id="dWeiter">Weiter</button>
+    </div>
+    <div class="schirm" data-schirm="0">
+      <p>Die Klimareihe dieser Station enthält für jeden Tag den <b>Mittelwert der Temperatur (Tmittel)</b>, die <b>höchste Temperatur (Tmax)</b> und die <b>niedrigste Temperatur (Tmin)</b>. Außerdem wird gemessen, wie viel <b>Niederschlag</b> (Regen, Schnee) fällt. Einen Ausschnitt der Messwerte siehst du in Tabelle 1.</p>
+      <p class="hint" style="text-align:center;margin-bottom:4px">Tabelle 1 · Temperaturen in Grad Celsius (°C)</p>
+      <div style="overflow-x:auto;display:flex;justify-content:center"><table id="beispielTab"></table></div>
+      <p style="margin-top:18px">Durch das Betrachten der Werte kann man noch keine Aussage über das Klima treffen. Im nächsten Schritt zeichnen wir die Daten in ein Diagramm. Drücke dazu auf „Weiter“.</p>
+    </div>
+    <div class="schirm hidden" data-schirm="1">
+      <p>Im Diagramm kannst du dir alle Temperaturwerte anzeigen lassen. Mit den Knöpfen wechselst du zwischen Tageswerten, <button type="button" class="begriff" data-b="monatsmittel">Monatsmitteln</button> und <button type="button" class="begriff" data-b="jahresmittel">Jahresmitteln</button>.</p>
+      <div class="seg" role="group" aria-label="Zeitauflösung" id="segAufl">
+        <button data-a="tag" aria-pressed="false">Tageswerte</button>
+        <button data-a="monat" aria-pressed="false">Monatsmittel</button>
+        <button data-a="jahr" aria-pressed="true">Jahresmittel</button>
+      </div>
+      <p class="hint" id="auflHinweis"></p>
+      <div class="chart" id="chDaten"></div>
+      <div class="frage"><strong>Forscherfrage</strong>Vergleiche die drei Diagramme. In welchem erkennst du am besten, ob es wärmer geworden ist? Warum?</div>
+      <p>Nur mithilfe von Mittelwerten ist es schwer, eine Aussage über das Klima zu treffen. Im Folgenden kannst du fortgeschrittene Methoden erkunden.</p>
+      <p><a class="btn primary" href="#analysen">Zu den Analysen</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ANALYSEN ================= -->
+<style>
+.steuer{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 32px;background:var(--panel);border-radius:4px;padding:16px 20px;margin:6px 0 20px}
+.regler label{display:flex;justify-content:space-between;font-weight:700;font-size:15px}
+.regler label output{font-weight:400;color:var(--muted)}
+#rScheibe{width:100%;height:30px;accent-color:var(--brand)}
+.rtitel{font-weight:700;font-size:15px}
+.dual{--f:var(--brand);position:relative;height:82px;margin:0 28px}
+.ref .dual{--f:var(--cold)}
+.dual .spur{position:absolute;left:10px;right:10px;top:38px;height:8px;border-radius:4px;background:var(--line)}
+.dual .fill{position:absolute;top:-4px;bottom:-4px;background:var(--f);border-radius:4px;border:4px solid var(--panel);cursor:grab;touch-action:none}
+.dual .fill:active{cursor:grabbing}
+.dual input{position:absolute;left:0;width:100%;top:32px;height:20px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;pointer-events:none}
+.dual input::-webkit-slider-runnable-track{background:transparent;border:0}
+.dual input::-moz-range-track{background:transparent;border:0}
+.dual input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--f);box-shadow:0 1px 3px rgba(0,0,0,.3);cursor:pointer}
+.dual input::-moz-range-thumb{pointer-events:auto;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--f);box-shadow:0 1px 3px rgba(0,0,0,.3);cursor:pointer}
+.dual input:focus-visible{outline:none}.dual input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--akzent);outline-offset:2px}
+.dual .blase{position:absolute;top:4px;transform:translateX(-50%);background:var(--f);color:#fff;font-size:13px;line-height:1;padding:5px 8px;border-radius:3px;white-space:nowrap}
+.dual .skala{position:absolute;left:10px;right:10px;top:54px;height:24px}
+.dual .skala span{position:absolute;transform:translateX(-50%);font-size:12px;color:var(--muted);padding-top:7px}
+.dual .skala span::before{content:"";position:absolute;left:50%;top:0;height:5px;border-left:1px solid var(--muted)}
+.tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:4px}
+.tabs button{flex:none;min-height:44px;padding:10px 15px;border:1px solid transparent;border-radius:4px 4px 0 0;margin-bottom:-1px;background:transparent;color:var(--akzent)}
+.tabs button:hover{background:var(--panel)}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);border-color:var(--line) var(--line) var(--bg)}
+.tabs .profi,.profi{font-size:11px;font-weight:700;background:var(--warm);color:#fff;border-radius:3px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+.toggles{display:flex;flex-wrap:wrap;gap:4px 22px;margin:6px 0}
+.toggles label{display:inline-flex;align-items:center;gap:8px;min-height:40px}
+.toggles input{width:18px;height:18px;accent-color:var(--brand)}
+.paneelkopf{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-top:18px}
+.paneelkopf h3{margin:0}
+.vgl-liste{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.vgl-liste span{display:inline-flex;align-items:center;gap:6px;background:var(--brand);color:#fff;border-radius:4px;padding:3px 4px 3px 12px;font-size:15px}
+.vgl-liste button{border:0;background:transparent;color:#fff;width:30px;height:30px;font-size:18px}
+select{min-height:40px;padding:6px 10px;border-radius:4px;border:1px solid var(--line);background:var(--bg)}
+</style>
+<section id="v-analysen" data-view class="hidden">
+  <div class="wrap">
+    <div class="kopf"><h2 id="anaTitel">Analysen</h2><div id="anaBanner"></div></div>
+    <div class="steuer">
+      <div class="regler">
+        <span class="rtitel">Zeitraum der Daten</span>
+        <div class="dual" id="dualZeit">
+          <div class="spur"><div class="fill" title="Ziehen verschiebt den ganzen Zeitraum"></div></div>
+          <output class="blase a"></output><output class="blase b"></output>
+          <input type="range" id="rVon" aria-label="Zeitraum von">
+          <input type="range" id="rBis" aria-label="Zeitraum bis">
+          <div class="skala"></div>
+        </div>
+      </div>
+      <div class="regler ref">
+        <span class="rtitel"><button type="button" class="begriff" data-b="referenzzeitraum">Referenzzeitraum</button></span>
+        <div class="dual" id="dualRef">
+          <div class="spur"><div class="fill" title="Ziehen verschiebt den ganzen Zeitraum"></div></div>
+          <output class="blase a"></output><output class="blase b"></output>
+          <input type="range" id="rRefVon" aria-label="Referenzzeitraum von">
+          <input type="range" id="rRefBis" aria-label="Referenzzeitraum bis">
+          <div class="skala"></div>
+        </div>
+        <p class="hint" style="margin:0">Mit diesem Zeitraum wird verglichen. Fachleute nehmen oft 1961–1990.</p>
+      </div>
+    </div>
+    <div class="tabs" role="tablist" id="anaTabs">
+      <button role="tab" data-t="trend">Jährlicher Trend</button>
+      <button role="tab" data-t="anomalie">Temperaturanomalie</button>
+      <button role="tab" data-t="stripes">Warming Stripes</button>
+      <button role="tab" data-t="schwelle">Schwellentage</button>
+      <button role="tab" data-t="monate">Monate</button>
+      <button role="tab" data-t="regen">Niederschlag</button>
+      <button role="tab" data-t="vergleich">Vergleichen</button>
+      <button role="tab" data-t="scheiben">Zeitscheiben<span class="profi">Profi</span></button>
+    </div>
+
+    <div data-p="trend">
+      <div class="paneelkopf"><h3>Wird es wärmer? Der Trend der Jahresmittel</h3><button class="btn primary" data-hilfe="trend">Hilfe</button></div>
+      <p>Das Diagramm zeigt die <button type="button" class="begriff" data-b="jahresmittel">Jahresmittel</button> der Temperatur, den <button type="button" class="begriff" data-b="trend">Trend</button> und den <button type="button" class="begriff" data-b="referenzwert">Referenzwert</button>. Profis können zusätzlich die <button type="button" class="begriff" data-b="lineartrend">lineare Trendlinie</button> und die <button type="button" class="begriff" data-b="perzentil">Perzentile</button> einblenden.</p>
+      <div class="kpis" id="kTrend"></div>
+      <div class="toggles">
+        <label><input type="checkbox" id="tGlatt" checked> Trend (Durchschnitt über 5 Jahre)</label>
+        <label><input type="checkbox" id="tRef" checked> Referenzwert</label>
+        <label><input type="checkbox" id="tLin"> Lineare Trendlinie</label>
+        <label><input type="checkbox" id="tPerz"> Perzentile (Profi)</label>
+      </div>
+      <div class="chart" id="chTrend"></div>
+      <div class="frage"><strong>Forscherfrage</strong>Liegen die letzten Jahre über oder unter dem Referenzwert? Seit wann ungefähr steigt die Kurve deutlich an?</div>
+    </div>
+
+    <div data-p="anomalie" class="hidden">
+      <div class="paneelkopf"><h3>Wie stark weicht jedes Jahr vom Referenzwert ab?</h3><button class="btn primary" data-hilfe="anomalie">Hilfe</button></div>
+      <p>Jeder Balken zeigt die <button type="button" class="begriff" data-b="anomalie">Temperaturanomalie</button> eines Jahres: rot = wärmer, blau = kälter als der <button type="button" class="begriff" data-b="referenzwert">Referenzwert</button>.</p>
+      <div class="kpis" id="kAnom"></div>
+      <div class="chart" id="chAnom"></div>
+      <div class="frage"><strong>Forscherfrage</strong>Zähle: Wie viele der letzten 20 Jahre sind rot? Wie war das 100 Jahre früher (falls deine Station so weit zurückreicht)?</div>
+    </div>
+
+    <div data-p="stripes" class="hidden">
+      <div class="paneelkopf"><h3>Warming Stripes – das Klima auf einen Blick</h3><button class="btn primary" data-hilfe="stripes">Hilfe</button></div>
+      <p>Bei den <button type="button" class="begriff" data-b="stripes">Warming Stripes</button> ist jeder Streifen ein Jahr. Blau heißt: kühler als im <button type="button" class="begriff" data-b="referenzzeitraum">Referenzzeitraum</button>. Rot heißt: wärmer. Je dunkler, desto größer der Unterschied. Fahre oder tippe auf einen Streifen.</p>
+      <svg class="streifen" id="anaStreifen" style="height:220px;border-radius:10px" role="img" aria-label="Warming Stripes der Station"></svg>
+      <div class="streifenlabel"><span id="stVon"></span><span id="stInfo">&nbsp;</span><span id="stBis"></span></div>
+      <div class="frage"><strong>Forscherfrage</strong>Vergleiche die Streifen deiner Station mit den Streifen für ganz Deutschland auf der Startseite. Was ist gleich, was ist anders?</div>
+    </div>
+
+    <div data-p="schwelle" class="hidden">
+      <div class="paneelkopf"><h3>Schwellentage – wie oft ist es richtig heiß oder kalt?</h3><button class="btn primary" data-hilfe="schwelle">Hilfe</button></div>
+      <p>Wähle aus, welche <button type="button" class="begriff" data-b="schwellentage">Schwellentage</button> du zählen möchtest. Die dunkle Linie zeigt den <button type="button" class="begriff" data-b="trend">Trend</button>.</p>
+      <div class="seg" role="group" aria-label="Art der Schwellentage" id="segSchwelle">
+        <button data-s="heiss" aria-pressed="true">Heiße Tage (Tmax ≥ 30 °C)</button>
+        <button data-s="sommer" aria-pressed="false">Sommertage (Tmax ≥ 25 °C)</button>
+        <button data-s="tropen" aria-pressed="false">Tropennächte (Tmin ≥ 20 °C)</button>
+        <button data-s="frost" aria-pressed="false">Frosttage (Tmin &lt; 0 °C)</button>
+        <button data-s="eis" aria-pressed="false">Eistage (Tmax &lt; 0 °C)</button>
+      </div>
+      <div class="kpis" id="kSchwelle"></div>
+      <div class="chart" id="chSchwelle"></div>
+      <div class="frage"><strong>Forscherfrage</strong>Welche Schwellentage werden häufiger, welche seltener? Was bedeutet das für Pflanzen, Tiere und Menschen in deinem Ort?</div>
+    </div>
+
+    <div data-p="monate" class="hidden">
+      <div class="paneelkopf"><h3>Werden alle Monate gleich stark wärmer?</h3><button class="btn primary" data-hilfe="monate">Hilfe</button></div>
+      <p>Die beiden Linien zeigen das <button type="button" class="begriff" data-b="monatsmittel">Monatsmittel</button> jedes Monats: einmal gemittelt über den <button type="button" class="begriff" data-b="referenzzeitraum">Referenzzeitraum</button> und einmal über die letzten 30 Jahre deines Zeitraums.</p>
+      <div class="chart" id="chJahresgang"></div>
+      <div class="paneelkopf"><h3>Ein Monat über die Jahre</h3>
+        <label>Monat <select id="selMonat"></select></label></div>
+      <p>Hier siehst du einen Monat über alle Jahre. Die rote <button type="button" class="begriff" data-b="lineartrend">lineare Trendlinie</button> zeigt, ob er im Mittel wärmer geworden ist.</p>
+      <div class="kpis" id="kMonat"></div>
+      <div class="chart" id="chMonat"></div>
+      <div class="frage"><strong>Forscherfrage</strong>In welchem Monat ist der Unterschied am größten? Ist es eher der Sommer oder der Winter, der wärmer wird?</div>
+    </div>
+
+    <div data-p="regen" class="hidden">
+      <div class="paneelkopf"><h3>Niederschlag – regnet es mehr oder weniger?</h3></div>
+      <div id="regenLeer" class="banner hidden">Für diese Station gibt es keine Niederschlagsdaten. Wähle eine andere Station, z. B. eine des Deutschen Wetterdienstes in deiner Nähe.</div>
+      <div id="regenInhalt">
+        <p>Der <button type="button" class="begriff" data-b="niederschlag">Niederschlag</button> wird in Millimetern (mm) gemessen. 1 mm bedeutet: Auf einen Quadratmeter Boden fällt 1 Liter Wasser. Die Balken zeigen die Jahressumme, die dunkle Linie den <button type="button" class="begriff" data-b="trend">Trend</button>.</p>
+        <div class="kpis" id="kRegen"></div>
+        <div class="chart" id="chRegen"></div>
+        <h3>Niederschlag in den einzelnen Monaten</h3>
+        <div class="chart" id="chRegenMonat"></div>
+        <div class="frage"><strong>Forscherfrage</strong>Hat sich die Jahressumme stark verändert? Und wie sieht es aus, wenn du die Sommermonate mit den Wintermonaten vergleichst?</div>
+      </div>
+    </div>
+
+    <div data-p="vergleich" class="hidden">
+      <div class="paneelkopf"><h3>Stationen vergleichen</h3></div>
+      <p>Füge bis zu vier weitere Stationen hinzu. Du kannst auch den Durchschnitt für ganz Deutschland oder für dein Bundesland einblenden. Mit „Abweichung vom Referenzzeitraum“ siehst du die <button type="button" class="begriff" data-b="anomalie">Temperaturanomalie</button> – so lassen sich warme und kalte Orte gut vergleichen.</p>
+      <div class="suche" style="max-width:520px">
+        <label for="vglInput" class="hint">Station hinzufügen</label>
+        <input id="vglInput" type="search" placeholder="Ortsname eingeben" autocomplete="off">
+        <ul class="treffer" id="vglTreffer"></ul>
+      </div>
+      <div class="vgl-liste" id="vglListe"></div>
+      <div class="toggles">
+        <label><input type="checkbox" id="vDE" checked> Deutschland-Mittel</label>
+        <label><input type="checkbox" id="vLand"> Mittel im Bundesland</label>
+        <label><input type="checkbox" id="vGlatt" checked> Trend (Durchschnitt über 5 Jahre)</label>
+      </div>
+      <div class="seg" role="group" aria-label="Darstellung" id="segVgl">
+        <button data-m="abs" aria-pressed="true">Temperatur</button>
+        <button data-m="anom" aria-pressed="false">Abweichung vom Referenzzeitraum</button>
+      </div>
+      <div class="chart" id="chVgl" style="height:420px"></div>
+      <p class="hint" id="vglHinweis"></p>
+      <div class="frage"><strong>Forscherfrage</strong>Warum ist es auf einem Berg kälter als in einer Stadt? Steigt die Temperatur trotzdem überall ähnlich stark an? Tipp: Schau dir die Abweichung an.</div>
+    </div>
+
+    <div data-p="scheiben" class="hidden">
+      <div class="paneelkopf"><h3>Zeitscheiben – Boxplots für mehrere Jahre</h3><button class="btn primary" data-hilfe="scheiben">Hilfe</button></div>
+      <p>Die Jahresmittel werden in <button type="button" class="begriff" data-b="zeitscheibe">Zeitscheiben</button> aufgeteilt. Für jede Zeitscheibe gibt es einen <button type="button" class="begriff" data-b="boxplot">Boxplot</button>.</p>
+      <div class="regler" style="max-width:520px">
+        <label for="rScheibe">Dauer einer Zeitscheibe <output id="oScheibe"></output></label>
+        <input type="range" id="rScheibe" min="5" max="50" step="1" value="30">
+      </div>
+      <div class="chart" id="chScheiben" style="height:420px"></div>
+      <div class="frage"><strong>Forscherfrage</strong>Wie verändert sich die Lage der Kästen von Zeitscheibe zu Zeitscheibe? Was passiert, wenn du die Zeitscheiben kürzer oder länger machst?</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LERNEN ================= -->
+<style>
+.lern-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:28px;align-items:start;margin-top:8px}
+@media(max-width:900px){.lern-grid{grid-template-columns:1fr}}
+.knoepfe{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.knoepfe button{min-height:42px;min-width:64px;border-radius:4px;border:0;background:#95a5a6;color:#fff}
+.knoepfe button[aria-pressed=true]{background:var(--brand)}
+.aufgabe input{width:90px;min-height:40px;font-size:16px;padding:4px 8px;border-radius:4px;border:2px solid var(--line);background:var(--bg);text-align:right}
+.aufgabe input.richtig{border-color:var(--ok)}.aufgabe input.falsch{border-color:var(--warm)}
+.schritte{display:flex;align-items:center;gap:12px;margin:8px 0}
+</style>
+<section id="v-lernen" data-view class="hidden">
+  <div class="wrap">
+    <div class="kopf"><h2>So funktionieren die Analysen</h2><p>Hier lernst du jedes Verfahren an einem kleinen Beispiel kennen. Wir nutzen dafür die Karlsruher Klimareihe – eine der ältesten Messreihen Deutschlands. Dort wird seit 1779 dreimal täglich die Temperatur gemessen.</p></div>
+    <div class="tabs" role="tablist" id="lernTabs">
+      <button role="tab" data-l="trend">Trend &amp; Referenzwert</button>
+      <button role="tab" data-l="anomalie">Temperaturanomalie</button>
+      <button role="tab" data-l="stripes">Warming Stripes</button>
+      <button role="tab" data-l="schwelle">Schwellentage</button>
+      <button role="tab" data-l="monate">Monate</button>
+      <button role="tab" data-l="scheiben">Zeitscheiben<span class="profi">Profi</span></button>
+    </div>
+    <p class="hint" id="lernLade">Lade Beispieldaten …</p>
+
+    <div data-lp="trend" class="hidden">
+      <p>Im Diagramm siehst du die <button type="button" class="begriff" data-b="jahresmittel">Jahresmittel</button> der Temperatur in Karlsruhe von 1800 bis 1830. Lies die drei Begriffe und probiere dann die drei Knöpfe aus.</p>
+      <div class="lern-grid">
+        <div>
+          <h3>1. Trend</h3>
+          <div class="merke"><b>Trend</b> nennt man die Richtung, in die sich Werte über eine lange Zeit entwickeln – zum Beispiel, ob es wärmer oder kälter wird.</div>
+          <p>Die Jahresmittel springen von Jahr zu Jahr stark hin und her. Darum sieht man den Trend nicht sofort. Bildet man für jedes Jahr den Durchschnitt über 5 Jahre (das Jahr selbst und je zwei Jahre davor und danach), wird die Linie ruhiger. Diese ruhigere Linie zeigt den Trend. Drücke auf „Trend“.</p>
+          <h3>2. Referenzwert</h3>
+          <div class="merke">Der <b>Referenzwert</b> ist ein Vergleichswert: der Mittelwert über viele Jahre. Den Zeitraum, über den gemittelt wird, nennt man <b>Referenzzeitraum</b>.</div>
+          <p>Erst mit einem Vergleichswert kann man sagen, ob ein Jahr wärmer oder kälter war als üblich. Hier ist der Referenzzeitraum 1800 bis 1830, der Referenzwert beträgt <b id="lRefWert"></b>. Drücke auf „Referenzwert“.</p>
+          <h3>3. Perzentile <span class="profi">Profi</span></h3>
+          <div class="merke"><b>Perzentile</b> teilen die der Größe nach sortierten Werte in hundert gleich große Teile.</div>
+          <p>Unter dem 1. Perzentil liegt 1 % der Werte, unter dem 99. Perzentil liegen 99 %. Zwischen den beiden Linien liegen also fast alle Werte. Ein Jahr außerhalb ist sehr ungewöhnlich. Drücke auf „Perzentile“.</p>
+          <div class="knoepfe" id="lTrendKn">
+            <button data-k="glatt" aria-pressed="false">Trend</button>
+            <button data-k="ref" aria-pressed="false">Referenzwert</button>
+            <button data-k="perz" aria-pressed="false">Perzentile</button>
+          </div>
+        </div>
+        <div><div class="chart" id="lchTrend"></div></div>
+      </div>
+      <div class="check" id="lcTrend1"></div>
+      <div class="check" id="lcTrend2"></div>
+      <p><a class="btn primary" href="#analysen" data-zurueck="trend">Zurück zur Analyse</a></p>
+    </div>
+
+    <div data-lp="anomalie" class="hidden">
+      <div class="merke">Die <b>Temperaturanomalie</b> ist die Abweichung eines Jahres vom <button type="button" class="begriff" data-b="referenzwert">Referenzwert</button>.<br><b>Anomalie = Jahresmittel − Referenzwert</b></div>
+      <p>Ist das Ergebnis positiv (+), war das Jahr wärmer als üblich. Ist es negativ (−), war es kälter.</p>
+      <div class="lern-grid">
+        <div class="aufgabe">
+          <p>Vervollständige die Tabelle. Der Referenzwert ist hier 10 °C. Wenn alle Werte stimmen, erscheint das Diagramm.</p>
+          <table>
+            <thead><tr><th>Jahr</th><th>Jahresmittel</th><th>Referenzwert</th><th>Anomalie</th></tr></thead>
+            <tbody id="lAnomTab"></tbody>
+          </table>
+          <p class="hint">Übungszahlen, keine echten Messwerte.</p>
+          <p id="lAnomFeedback" aria-live="polite"></p>
+        </div>
+        <div><div class="chart" id="lchAnom"></div></div>
+      </div>
+      <div class="check" id="lcAnom"></div>
+      <p><a class="btn primary" href="#analysen" data-zurueck="anomalie">Zurück zur Analyse</a></p>
+    </div>
+
+    <div data-lp="stripes" class="hidden">
+      <div class="merke"><b>Warming Stripes</b> (englisch für „Erwärmungsstreifen“) zeigen die <button type="button" class="begriff" data-b="anomalie">Temperaturanomalie</button> jedes Jahres als farbigen Streifen.</div>
+      <p>Wärmere Jahre werden rot, kältere blau. Je wärmer, desto dunkler das Rot. Je kälter, desto dunkler das Blau. So sieht man ganz ohne Zahlen, wie sich das Klima verändert.</p>
+      <div class="lern-grid">
+        <div>
+          <p>Für jedes Jahr rechnet man: Jahresmittel − Referenzwert. Der Referenzwert ist hier das Mittel von 1800 bis 1830.</p>
+          <div style="overflow-x:auto"><table id="lStripesTab"></table></div>
+        </div>
+        <div>
+          <p><b>Jetzt du!</b> Färbe die Streifen selbst: Tippe auf einen Streifen, um ihn rot oder blau zu machen. Schau dafür in die Spalte „Anomalie“.</p>
+          <svg class="streifen" id="lStreifen" style="height:200px;border-radius:4px" role="img" aria-label="Streifen zum Einfärben, 1800 bis 1805"></svg>
+          <div class="streifenlabel" id="lStreifenJahre"></div>
+          <p class="check-fb" id="lStreifenFb" aria-live="polite"></p>
+          <p><button class="btn hell" id="lStreifenLoesung">Lösung zeigen</button></p>
+        </div>
+      </div>
+      <p><a class="btn primary" href="#analysen" data-zurueck="stripes">Zurück zur Analyse</a></p>
+    </div>
+
+    <div data-lp="schwelle" class="hidden">
+      <div class="merke"><b>Schwellentage</b> sind Tage, an denen die Temperatur eine bestimmte Grenze (Schwelle) über- oder unterschreitet.</div>
+      <p>An einem <b>heißen Tag</b> erreicht die Höchsttemperatur des Tages (Tmax) 30 °C oder mehr. Für jedes Jahr zählt man, wie viele solche Tage es gab. Genauso gibt es Sommertage (Tmax ab 25 °C), Tropennächte (Tmin ab 20 °C), Frosttage (Tmin unter 0 °C) und Eistage (Tmax unter 0 °C).</p>
+      <div class="lern-grid">
+        <div>
+          <div style="overflow-x:auto"><table id="lSchwTab"></table></div>
+          <p>Tippe auf die Jahreszahlen, um die Anzahl der heißen Tage ins Diagramm zu zeichnen.</p>
+          <div class="knoepfe" id="lSchwKn"></div>
+        </div>
+        <div><div class="chart" id="lchSchw"></div></div>
+      </div>
+      <div class="check">
+        <div class="check-kopf"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Jetzt du: Zähle selbst!</b></div>
+        <p class="check-frage">Hier sind die Höchsttemperaturen (Tmax) von 10 Sommertagen. Wie viele davon sind heiße Tage, wie viele sind Sommertage?</p>
+        <div class="chips" id="lZaehlChips"></div>
+        <div class="eingabe">
+          <label>Heiße Tage (Tmax ≥ 30 °C): <input id="lZHeiss" inputmode="numeric" aria-label="Anzahl heiße Tage"></label>
+          <label>Sommertage (Tmax ≥ 25 °C): <input id="lZSommer" inputmode="numeric" aria-label="Anzahl Sommertage"></label>
+        </div>
+        <p class="hint" style="margin:0">Übungszahlen, keine echten Messwerte.</p>
+        <p class="check-fb" id="lZaehlFb" aria-live="polite"></p>
+      </div>
+      <p><a class="btn primary" href="#analysen" data-zurueck="schwelle">Zurück zur Analyse</a></p>
+    </div>
+
+    <div data-lp="monate" class="hidden">
+      <div class="merke">Das <b>Monatsmittel</b> ist der Durchschnitt aller Tagesmittel eines Monats. Die <b>lineare Trendlinie</b> ist die gerade Linie, die am besten zu allen Punkten passt.</div>
+      <p>Mit dieser Analyse vergleichst du einen bestimmten Monat über viele Jahre. Aus den 31 Tagesmitteln im Januar wird das Monatsmittel berechnet. In der Tabelle siehst du die Januar-Mittel von 1800 bis 1805. Steigt die lineare Trendlinie, wird der Monat im Mittel wärmer – das ist der <button type="button" class="begriff" data-b="trend">Trend</button>.</p>
+      <div class="lern-grid">
+        <div>
+          <div style="overflow-x:auto"><table id="lMonTab"></table></div>
+          <p>Tippe auf die Jahreszahlen, um die Werte ins Diagramm zu zeichnen. Mit „Trend“ erscheint eine Gerade, die am besten zu den Punkten passt.</p>
+          <div class="knoepfe" id="lMonKn"></div>
+          <div class="check" id="lcMonVermutung"></div>
+          <div class="knoepfe"><button id="lMonTrend" aria-pressed="false">Trend</button></div>
+        </div>
+        <div><div class="chart" id="lchMon"></div></div>
+      </div>
+      <p><a class="btn primary" href="#analysen" data-zurueck="monate">Zurück zur Analyse</a></p>
+    </div>
+
+    <div data-lp="scheiben" class="hidden">
+      <div class="merke">Eine <b>Zeitscheibe</b> ist ein Abschnitt aus mehreren Jahren, z. B. 1801–1805. Ein <b>Boxplot</b> zeigt, wie die Werte einer Zeitscheibe verteilt sind.</div>
+      <p>Man teilt den Zeitraum in Zeitscheiben und zeichnet für jede einen Boxplot: Der Kasten umfasst die mittlere Hälfte der Werte, der Strich darin ist der <button type="button" class="begriff" data-b="median">Median</button>. Gehe die vier Schritte mit „Weiter“ durch.</p>
+      <div class="schritte">
+        <button class="btn hell" id="lSchZurueck">Zurück</button>
+        <b id="lSchTitel"></b>
+        <button class="btn" id="lSchWeiter">Weiter</button>
+      </div>
+      <div class="chart" id="lchSch"></div>
+      <div class="check" id="lcSch"></div>
+      <p><a class="btn primary" href="#analysen" data-zurueck="scheiben">Zurück zur Analyse</a></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+footer{background:var(--brand);color:#b4bcc2;margin-top:40px;padding:24px 0;font-size:14px}
+footer a{color:#fff}
+</style>
+<footer>
+  <div class="wrap">
+    <p>Daten: <a href="https://opendata.dwd.de/climate_environment/CDC/">Deutscher Wetterdienst, Climate Data Center</a> (Lizenz CC BY 4.0), Tageswerte und Gebietsmittel. Karlsruher Klimareihe 1779–2022 aus der ursprünglichen Karlsruher Klima-App. Ländergrenzen: Natural Earth.</p>
+    <p>Weiterentwicklung der Karlsruher Klima-App von Kay Burger, Engin Kardas und Tobias Ludwig.</p>
+  </div>
+</footer>
+
+<script src="lib/leaflet.js"></script>
+<script src="lib/plotly-cartesian.min.js"></script>
+<script>
+{
+// ---------- Hilfsfunktionen ----------
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ok = v => v !== null && v !== undefined && !Number.isNaN(v);
+const fmt = (v, d = 1) => ok(v) ? v.toLocaleString('de-DE', {minimumFractionDigits: d, maximumFractionDigits: d}) : '–';
+const vz = (v, d = 1) => ok(v) ? (v > 0 ? '+' : v < 0 ? '−' : '±') + fmt(Math.abs(v), d) : '–';
+const mean = a => { const b = a.filter(ok); return b.length ? b.reduce((s, v) => s + v, 0) / b.length : null; };
+const glatt = (a, k = 5) => { const h = Math.floor(k / 2); return a.map((_, i) => { if (i < h || i + h >= a.length) return null; const w = a.slice(i - h, i + h + 1); return w.every(ok) ? mean(w) : null; }); };
+const quant = (a, p) => { const b = a.filter(ok).sort((x, y) => x - y); if (!b.length) return null; const i = (b.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return b[lo] + (b[hi] - b[lo]) * (i - lo); };
+const linreg = (x, y) => { const p = x.map((v, i) => [v, y[i]]).filter(q => ok(q[1])); if (p.length < 3) return null; const mx = mean(p.map(q => q[0])), my = mean(p.map(q => q[1])); let sxy = 0, sxx = 0; p.forEach(([a, b]) => { sxy += (a - mx) * (b - my); sxx += (a - mx) ** 2; }); const m = sxy / sxx; return {m, b: my - m * mx}; };
+const MONATE = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const MK = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+// Farben aus den CSS-Variablen lesen (funktioniert mit hellem und dunklem Design)
+const probe = document.createElement('span'); probe.style.display = 'none'; document.body.appendChild(probe);
+const farbe = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+let F = {};
+const leseFarben = () => { F = Object.fromEntries(['--ink','--muted','--line','--warm','--cold','--mid','--brand','--bg','--panel','--land','--nachbar','--akzent'].map(v => [v.slice(2), farbe(v)])); };
+leseFarben();
+
+// RdBu-Farbskala wie bei den originalen Warming Stripes
+const RDBU = ['#053061','#2166ac','#4393c3','#92c5de','#d1e5f0','#f7f7f7','#fddbc7','#f4a582','#d6604d','#b2182b','#67001f'];
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const skala = t => { t = Math.max(-1, Math.min(1, t)); const p = (t + 1) / 2 * 10, i = Math.min(9, Math.floor(p)), f = p - i; const a = hex(RDBU[i]), b = hex(RDBU[i + 1]); return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * f)).join(',')})`; };
+
+function streifen(svg, jahre, anom, info) {
+  const n = jahre.length; if (!n) { svg.innerHTML = ''; return; }
+  const lim = Math.max(1.2, ...anom.filter(ok).map(Math.abs));
+  svg.setAttribute('viewBox', `0 0 ${n} 1`); svg.setAttribute('preserveAspectRatio', 'none');
+  svg.innerHTML = jahre.map((j, i) => `<rect x="${i}" y="0" width="1.04" height="1" fill="${ok(anom[i]) ? skala(anom[i] / lim) : '#9aa5b1'}" data-i="${i}"><title>${j}: ${ok(anom[i]) ? vz(anom[i]) + ' °C' : 'keine Daten'}</title></rect>`).join('');
+  if (info) {
+    const zeig = e => { const r = e.target.closest('rect'); if (!r) return; const i = +r.dataset.i; info.textContent = `${jahre[i]}: ${ok(anom[i]) ? vz(anom[i]) + ' °C gegenüber dem Referenzzeitraum' : 'keine vollständigen Daten'}`; };
+    svg.onmousemove = zeig; svg.onclick = zeig;
+  }
+}
+
+function plot(id, traces, lay = {}, cfg = {}) {
+  const el = document.getElementById(id); if (!el || !window.Plotly) return;
+  const base = {
+    paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', separators: ',.',
+    font: {family: 'Lato, Helvetica Neue, Arial, sans-serif', size: 14, color: F.ink},
+    margin: {l: 58, r: 14, t: 12, b: 48}, hovermode: 'x unified', dragmode: false,
+    legend: {orientation: 'h', x: 0, y: 1.14, bgcolor: 'rgba(0,0,0,0)'},
+    hoverlabel: {bgcolor: F.bg, bordercolor: F.ink, font: {family: 'Lato, sans-serif', size: 15, color: F.ink}, namelength: -1}
+  };
+  const ax = {gridcolor: F.line, zeroline: false, linecolor: F.line, automargin: true};
+  const L = Object.assign({}, base, lay, {xaxis: Object.assign({}, ax, {title: {text: 'Jahr'}}, lay.xaxis || {}), yaxis: Object.assign({}, ax, {hoverformat: '.2f'}, lay.yaxis || {})});
+  Plotly.react(el, traces, L, Object.assign({displayModeBar: false, responsive: true}, cfg));
+}
+const kpis = (id, items) => { $('#' + id).innerHTML = items.map(k => `<div class="kpi"><b class="${k.c || ''}">${esc(k.v)}</b><span>${esc(k.l)}</span></div>`).join(''); };
+const linie = (x, y, name, color, extra = {}) => Object.assign({x, y, name, type: 'scatter', mode: 'lines', line: {color, width: 2}, connectgaps: false}, extra);
+const waagrecht = (x0, x1, y, name, color, dash) => linie([x0, x1], [y, y], name, color, {line: {color, width: 2, dash}, hoverinfo: 'skip'});
+
+// ---------- Daten laden ----------
+const S = {meta: {}, st: null, sid: null, von: 0, bis: 0, refVon: 0, refBis: 0, tab: 'trend', ltab: 'trend', aufl: 'jahr', schw: 'heiss', monat: 6, vgl: [], vglModus: 'abs', scheibe: 30};
+const cache = {};
+const holeJSON = url => cache[url] || (cache[url] = fetch(url).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); }));
+const pfad = (k, n) => `data/${k}/p${String(n).padStart(3, '0')}.json`;
+const ladeStation = async id => (await holeJSON(pfad('s', S.meta[id].cs)))[id];
+const ladeTage = async id => (await holeJSON(pfad('d', S.meta[id].cd)))[id];
+
+// Zugriff auf die Jahres- und Monatswerte einer Station
+const jahreVon = st => st.jahr.tm.map((_, i) => st.y0 + i);
+function reihe(st, key, von, bis) {
+  const x = [], y = [];
+  st.jahr[key].forEach((v, i) => { const j = st.y0 + i; if (j >= von && j <= bis) { x.push(j); y.push(v); } });
+  return {x, y};
+}
+function monatswert(st, key, jahr, m) { const i = (jahr - st.y0) * 12 + m; return i >= 0 && i < st.monat[key].length ? st.monat[key][i] : null; }
+const refMittel = (st, key) => mean(reihe(st, key, S.refVon, S.refBis).y);
+
+function standardRef(st) {
+  const r = reihe(st, 'tm', 1961, 1990).y.filter(ok).length;
+  if (r >= 25) return [1961, 1990];
+  const gueltig = jahreVon(st).filter((j, i) => ok(st.jahr.tm[i]) || ok(st.jahr.rr[i]));
+  const a = gueltig[0], b = gueltig[gueltig.length - 1];
+  return [a, Math.min(b, a + 29)];
+}
+
+// ---------- Deutschland-Mittel ----------
+let DE = null;
+const LANDREGION = {'Berlin': 'Brandenburg/Berlin', 'Brandenburg': 'Brandenburg/Berlin', 'Niedersachsen': 'Niedersachsen/Hamburg/Bremen', 'Hamburg': 'Niedersachsen/Hamburg/Bremen', 'Bremen': 'Niedersachsen/Hamburg/Bremen'};
+const region = land => LANDREGION[land] || land;
+function deReihe(reg, von, bis) {
+  const a = DE.tm_jahr[reg]; if (!a) return null;
+  const x = [], y = []; a.forEach((v, i) => { const j = DE.y0 + i; if (j >= von && j <= bis) { x.push(j); y.push(v); } });
+  return {x, y};
+}
+
+// ---------- Startseite: Karte ----------
+let karte = null; const marker = {};
+const kategorie = m => m.historisch ? 'ka' : m.nT >= 70 ? 'lang' : m.nT >= 30 ? 'mittel' : 'kurz';
+const KFARBE = () => ({ka: F.warm, lang: F.brand, mittel: F.akzent, kurz: '#b4bcc2'});
+const aktivJahr = new Date().getFullYear() - 2;
+
+const STAEDTE = [['Berlin',52.52,13.405,1],['Hamburg',53.551,9.994,1],['München',48.137,11.575,1],['Köln',50.938,6.96,1],['Frankfurt',50.11,8.682,1],['Stuttgart',48.776,9.183,1],['Düsseldorf',51.227,6.773,1],['Leipzig',51.34,12.375,1],['Dortmund',51.514,7.468,2],['Essen',51.456,7.012,2],['Bremen',53.079,8.802,1],['Dresden',51.05,13.738,1],['Hannover',52.376,9.732,1],['Nürnberg',49.452,11.077,1],['Karlsruhe',49.007,8.404,1],['Mannheim',49.488,8.466,2],['Freiburg',47.999,7.842,1],['Kiel',54.323,10.123,1],['Rostock',54.092,12.099,1],['Magdeburg',52.12,11.628,1],['Erfurt',50.978,11.029,1],['Mainz',49.993,8.247,1],['Saarbrücken',49.24,6.997,1],['Potsdam',52.391,13.064,2],['Schwerin',53.636,11.401,1],['Wiesbaden',50.083,8.24,2],['Kassel',51.312,9.479,1],['Münster',51.961,7.626,1],['Augsburg',48.37,10.898,2],['Regensburg',49.013,12.102,1],['Würzburg',49.792,9.953,1],['Ulm',48.401,9.988,2],['Konstanz',47.66,9.175,2],['Trier',49.75,6.637,2],['Aachen',50.776,6.084,2],['Bielefeld',52.021,8.532,2],['Osnabrück',52.279,8.047,2],['Braunschweig',52.269,10.526,2],['Göttingen',51.541,9.916,2],['Lübeck',53.866,10.686,2],['Flensburg',54.794,9.437,2],['Oldenburg',53.143,8.214,2],['Chemnitz',50.828,12.921,2],['Halle',51.482,11.97,2],['Cottbus',51.756,14.333,2],['Passau',48.574,13.466,2],['Garmisch-Partenkirchen',47.492,11.095,2],['Heidelberg',49.398,8.672,2],['Koblenz',50.356,7.594,2],['Bonn',50.737,7.098,2],['Ingolstadt',48.766,11.426,2],['Bayreuth',49.948,11.578,2],['Stralsund',54.309,13.082,2],['Emden',53.367,7.206,2]];
+function baueKarte(grenzen, stationen) {
+  karte = L.map('karte', {preferCanvas: true, zoomSnap: 0.25, attributionControl: true, minZoom: 5, zoomControl: false}).fitBounds([[47.2, 5.8], [55.1, 15.1]], {paddingTopLeft: [innerWidth > 800 ? 400 : 0, 0]});
+  L.control.zoom({position: 'topright'}).addTo(karte);
+  karte.attributionControl.setPrefix(false);
+  if (/github\.io$/.test(location.hostname)) {
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution: '© OpenStreetMap', opacity: 0.55, maxZoom: 13}).addTo(karte);
+  }
+  L.geoJSON(grenzen, {style: f => ({color: F.muted, weight: f.properties.k === 'DE' ? 1.6 : 0.6, fillColor: f.properties.k === 'DE' ? F.land : F.nachbar, fillOpacity: 1}), interactive: false, attribution: 'Grenzen: Natural Earth · Daten: DWD'}).addTo(karte);
+  STAEDTE.forEach(([n, la, lo, t]) => L.marker([la, lo], {interactive: false, keyboard: false, icon: L.divIcon({className: 'stadt t' + t, html: '<i></i><span>' + esc(n) + '</span>', iconSize: [0, 0]})}).addTo(karte));
+  const zoomStufe = () => { const z = karte.getZoom(); karte.getContainer().classList.toggle('zklein', z < 7); Object.values(marker).forEach(c => c.setRadius(c.options.basis * (z < 6.5 ? 0.75 : z < 8 ? 1 : 1.3))); };
+  const kf = KFARBE();
+  stationen.forEach(m => {
+    const k = kategorie(m);
+    const r0 = k === 'ka' ? 8 : k === 'kurz' ? 3.5 : 5;
+    const c = L.circleMarker([m.lat, m.lon], {basis: r0, radius: r0, color: k === 'ka' ? '#fff' : kf[k], weight: k === 'ka' ? 2 : 1, fillColor: kf[k], fillOpacity: m.bis >= aktivJahr || k === 'ka' ? 0.9 : 0.35});
+    c.bindTooltip(esc(m.name));
+    c.on('click', () => waehle(m.id, true));
+    marker[m.id] = c;
+  });
+  const namen = L.layerGroup().addTo(karte);
+  const stationsNamen = () => { namen.clearLayers(); if (karte.getZoom() < 10) return; const b = karte.getBounds(); Object.values(S.meta).filter(m => b.contains([m.lat, m.lon]) && marker[m.id] && karte.hasLayer(marker[m.id])).slice(0, 200).forEach(m => L.marker([m.lat, m.lon], {interactive: false, keyboard: false, icon: L.divIcon({className: 'stname', html: '<span>' + esc(m.name) + '</span>', iconSize: [0, 0]})}).addTo(namen)); };
+  karte.on('zoomend', zoomStufe); zoomStufe();
+  karte.on('moveend', stationsNamen);
+  filtern();
+}
+function filtern() {
+  const aktiv = $('#fAktiv').getAttribute('aria-pressed') === 'true', lang = $('#fLang').getAttribute('aria-pressed') === 'true';
+  Object.values(S.meta).forEach(m => {
+    const zeigen = m.historisch || ((!aktiv || m.bis >= aktivJahr) && (!lang || m.nT >= 30));
+    const c = marker[m.id]; if (!c) return;
+    if (zeigen && !karte.hasLayer(c)) c.addTo(karte); else if (!zeigen && karte.hasLayer(c)) c.remove();
+  });
+  if (S.sid && marker[S.sid]) marker[S.sid].bringToFront();
+}
+['#fAktiv', '#fLang'].forEach(s => $(s).addEventListener('click', e => { const b = e.currentTarget; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); filtern(); }));
+
+function guete(m) {
+  if (m.nT >= 70) return ['Sehr lange Messreihe', 'var(--ok)'];
+  if (m.nT >= 30) return ['Lang genug für Klima-Aussagen', 'var(--ok)'];
+  if (m.nT > 0) return ['Kurze Messreihe – Vorsicht bei Trends', 'var(--warn)'];
+  return ['Nur Niederschlag', 'var(--warn)'];
+}
+function zeigeInfo(m) {
+  const [g, gc] = guete(m);
+  $('#stinfo').innerHTML = `<h3>${esc(m.name)}</h3><span class="guete" style="background:${gc}">${esc(g)}</span>
+    <dl><dt>Bundesland</dt><dd>${esc(m.land)}</dd><dt>Höhe</dt><dd>${esc(m.h)} m über dem Meer</dd>
+    <dt>Messungen</dt><dd>${esc(m.von)} bis ${esc(m.bis)}</dd><dt>Vollständige Jahre</dt><dd>${esc(m.nT)} mit Temperatur${m.nR ? ', ' + esc(m.nR) + ' mit Niederschlag' : ''}</dd></dl>
+    <a class="btn primary" href="#daten">Diese Station erkunden</a>`;
+}
+async function waehle(id, karteZoom) {
+  const m = S.meta[id]; if (!m) return;
+  const vorher = S.sid; S.sid = id; store.set('station', id);
+  if (vorher && marker[vorher]) marker[vorher].setStyle({weight: 1, color: KFARBE()[kategorie(S.meta[vorher])]});
+  if (marker[id]) { marker[id].setStyle({weight: 4, color: F.ink}); marker[id].bringToFront(); if (karteZoom === 'fly') karte.flyTo([m.lat, m.lon - (innerWidth > 800 ? 0.6 : 0)], 9, {duration: 0.6}); }
+  zeigeInfo(m);
+  $('#chipStation').innerHTML = 'Station: <b>' + esc(m.name) + '</b>'; $('#chipStation').classList.remove('hidden');
+  $$('nav.haupt a.aus').forEach(a => a.classList.remove('aus'));
+  S.st = null; S.dschritt = 0;
+  try {
+    const st = await ladeStation(id);
+    if (S.sid !== id) return;
+    S.st = st;
+    const js = jahreVon(st).filter((j, i) => ok(st.jahr.tm[i]) || ok(st.jahr.rr[i]));
+    S.von = js[0]; S.bis = js[js.length - 1];
+    [S.refVon, S.refBis] = standardRef(st);
+    S.vgl = S.vgl.filter(v => v !== id);
+    regler();
+    const v = aktuelleAnsicht(); if (v === 'daten' || v === 'analysen') zeichne(v);
+  } catch (e) { $('#stinfo').insertAdjacentHTML('beforeend', '<p class="banner">Die Daten konnten nicht geladen werden. Bitte lade die Seite neu.</p>'); }
+}
+
+// Suche
+function suche(input, liste, aktion) {
+  input.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    if (q.length < 2) { liste.innerHTML = ''; return; }
+    const t = Object.values(S.meta).filter(m => m.name.toLowerCase().includes(q)).sort((a, b) => (a.name.toLowerCase().startsWith(q) ? 0 : 1) - (b.name.toLowerCase().startsWith(q) ? 0 : 1) || b.nT - a.nT).slice(0, 8);
+    liste.innerHTML = t.length ? t.map(m => `<li><button data-id="${esc(m.id)}"><b>${esc(m.name)}</b> <span class="hint">${esc(m.land)} · ${esc(m.von)}–${esc(m.bis)}</span></button></li>`).join('') : '<li class="hint">Keine Station gefunden.</li>';
+  });
+  liste.addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (!b) return; aktion(b.dataset.id); input.value = ''; liste.innerHTML = ''; });
+}
+suche($('#sucheInput'), $('#treffer'), id => waehle(id, 'fly'));
+
+// ---------- Ansichten ----------
+const ANSICHTEN = ['start', 'daten', 'analysen', 'lernen'];
+const aktuelleAnsicht = () => { const h = location.hash.slice(1); return ANSICHTEN.includes(h) ? h : 'start'; };
+function route() {
+  let v = aktuelleAnsicht();
+  if ((v === 'daten' || v === 'analysen') && !S.sid) { v = 'start'; }
+  $$('[data-view]').forEach(s => s.classList.toggle('hidden', s.id !== 'v-' + v));
+  $$('nav.haupt a').forEach(a => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  window.scrollTo(0, 0);
+  if (v === 'start' && karte) setTimeout(() => karte.invalidateSize(), 0);
+  zeichne(v);
+}
+window.addEventListener('hashchange', route);
+function zeichne(v) {
+  if (v === 'daten') zeichneDaten();
+  if (v === 'analysen') zeichneAnalyse();
+  if (v === 'lernen') zeichneLernen();
+}
+const banner = m => m && !m.historisch && m.nT < 30 ? `<div class="banner">Achtung: Diese Station hat nur ${esc(m.nT)} vollständige Jahre mit Temperaturdaten. Für Aussagen über das Klima braucht man mindestens 30 Jahre. Die Ergebnisse können deshalb zufällig sein.</div>` : '';
+
+// ---------- 2 · Daten ----------
+S.dschritt = 0;
+function schritt(n) { S.dschritt = n; zeichneDaten(); }
+$('#dZurueck').addEventListener('click', () => schritt(0));
+$('#dWeiter').addEventListener('click', () => schritt(1));
+async function zeichneDaten() {
+  const m = S.meta[S.sid]; if (!m) return;
+  $$('[data-schirm]').forEach(x => x.classList.toggle('hidden', +x.dataset.schirm !== S.dschritt)); $$('.punkte i').forEach((x, i) => x.classList.toggle('an', i === S.dschritt));
+  $('#dZurueck').disabled = S.dschritt === 0; $('#dWeiter').disabled = S.dschritt === 1;
+  $('#datenTitel').textContent = 'Klimareihe ' + m.name;
+  $('#datenBanner').innerHTML = banner(m);
+  if (!S.st) { $('#auflHinweis').textContent = 'Lade Daten …'; return; }
+  const b = S.st.beispiel || [];
+  $('#beispielTab').innerHTML = '<thead><tr><th>Datum</th><th>Tmittel</th><th>Tmax</th><th>Tmin</th></tr></thead><tbody>' +
+    b.map(r => `<tr><td>${esc(r[0])}</td><td>${fmt(r[1])}</td><td>${fmt(r[2])}</td><td>${fmt(r[3])}</td></tr>`).join('') + '<tr><td>…</td><td>…</td><td>…</td><td>…</td></tr></tbody>';
+  $$('#segAufl button').forEach(x => x.setAttribute('aria-pressed', x.dataset.a === S.aufl));
+  if (S.dschritt !== 1) return;
+  const st = S.st, hin = $('#auflHinweis');
+  if (S.aufl === 'jahr') {
+    hin.textContent = 'Jeder Punkt ist der Mittelwert eines ganzen Jahres. Jahre mit Lücken in den Messungen fehlen.';
+    const r = reihe(st, 'tm', -1e9, 1e9);
+    plot('chDaten', [linie(r.x, r.y, 'Jahresmittel', F.ink, {mode: 'lines+markers', marker: {size: 4}, hovertemplate: '%{y:.1f} °C<extra></extra>'})], {showlegend: false, yaxis: {title: {text: 'Temperatur (°C)'}}});
+  } else if (S.aufl === 'monat') {
+    hin.textContent = 'Jeder Punkt ist der Mittelwert eines Monats. Man sieht schön den Wechsel von Sommer und Winter.';
+    const x = st.monat.tm.map((_, i) => `${st.y0 + Math.floor(i / 12)}-${String(i % 12 + 1).padStart(2, '0')}-15`);
+    plot('chDaten', [linie(x, st.monat.tm, 'Monatsmittel', F.ink, {line: {color: F.ink, width: 1}, hovertemplate: '%{x|%m/%Y}: %{y:.1f} °C<extra></extra>'})], {showlegend: false, dragmode: 'zoom', xaxis: {type: 'date', tickformat: '%Y'}, yaxis: {title: {text: 'Temperatur (°C)'}}});
+  } else {
+    hin.textContent = 'Lade Tageswerte …';
+    const id = S.sid;
+    try {
+      const d = await ladeTage(id);
+      if (S.sid !== id || S.aufl !== 'tag') return;
+      if (!d) { hin.textContent = 'Für diese Station gibt es keine Tageswerte der Temperatur.'; Plotly.purge('chDaten'); return; }
+      const t0 = new Date(d.start + 'T12:00:00Z').getTime();
+      const x = d.tm.map((_, i) => new Date(t0 + i * 864e5).toISOString().slice(0, 10));
+      hin.textContent = `Das sind ${d.tm.filter(ok).length.toLocaleString('de-DE')} Tageswerte! Ziehe im Diagramm einen Bereich auf, um hineinzuzoomen. Doppelklick zoomt zurück.`;
+      plot('chDaten', [linie(x, d.tm, 'Tagesmittel', F.ink, {line: {color: F.ink, width: 0.6}, hovertemplate: '%{x|%d.%m.%Y}: %{y:.1f} °C<extra></extra>'})], {showlegend: false, dragmode: 'zoom', xaxis: {type: 'date', tickformat: '%Y'}, yaxis: {title: {text: 'Temperatur (°C)'}}});
+    } catch (e) { hin.textContent = 'Die Tageswerte konnten nicht geladen werden.'; }
+  }
+}
+$('#segAufl').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.aufl = b.dataset.a; zeichneDaten(); });
+
+// ---------- 3 · Analysen ----------
+function regler() {
+  if (!S.st) return;
+  const js = jahreVon(S.st).filter((j, i) => ok(S.st.jahr.tm[i]) || ok(S.st.jahr.rr[i])), a = js[0], b = js[js.length - 1];
+  [['#rVon', S.von], ['#rBis', S.bis], ['#rRefVon', S.refVon], ['#rRefBis', S.refBis]].forEach(([s, v]) => { const r = $(s); r.min = a; r.max = b; r.step = 1; r.value = v; });
+  ausgaben();
+}
+function dualZeigen(id, a, b) {
+  const d = $('#' + id), ia = d.querySelectorAll('input')[0], min = +ia.min, max = +ia.max, span = Math.max(1, max - min);
+  const pos = v => `calc(10px + (100% - 20px) * ${(v - min) / span})`;
+  const fill = d.querySelector('.fill'); fill.style.left = `calc((100% - 0px) * ${(a - min) / span} - 4px)`; fill.style.width = `calc(100% * ${(b - a) / span} + 8px)`;
+  const ba = d.querySelector('.blase.a'), bb = d.querySelector('.blase.b');
+  if ((b - a) / span < 0.16) { ba.textContent = `${a} – ${b}`; ba.style.left = pos((a + b) / 2); bb.hidden = true; }
+  else { ba.textContent = 'Jahr ' + a; ba.style.left = pos(a); bb.hidden = false; bb.textContent = 'Jahr ' + b; bb.style.left = pos(b); }
+  ia.style.zIndex = a > (min + max) / 2 ? 3 : 1;
+  const sk = d.querySelector('.skala');
+  if (sk.dataset.k !== min + '-' + max) {
+    sk.dataset.k = min + '-' + max;
+    const roh = span / 5, st = [5, 10, 20, 25, 50, 100].find(x => x >= roh) || 100, w = [];
+    for (let j = Math.ceil(min / st) * st; j <= max; j += st) w.push(j);
+    sk.innerHTML = w.map(j => `<span style="left:${(j - min) / span * 100}%">${j}</span>`).join('');
+  }
+}
+function ausgaben() { dualZeigen('dualZeit', S.von, S.bis); dualZeigen('dualRef', S.refVon, S.refBis); $('#oScheibe').textContent = S.scheibe + ' Jahre'; }
+// ganzen Zeitraum verschieben, indem man den farbigen Balken zieht
+[['dualZeit', 'von', 'bis'], ['dualRef', 'refVon', 'refBis']].forEach(([id, ka, kb]) => {
+  const d = $('#' + id), f = d.querySelector('.fill'); let start = null;
+  f.addEventListener('pointerdown', e => { const ia = d.querySelector('input'); start = {x: e.clientX, a: S[ka], b: S[kb], pro: (d.querySelector('.spur').clientWidth) / Math.max(1, +ia.max - +ia.min), min: +ia.min, max: +ia.max}; f.setPointerCapture(e.pointerId); e.preventDefault(); });
+  f.addEventListener('pointermove', e => { if (!start) return; let dj = Math.round((e.clientX - start.x) / start.pro); dj = Math.max(start.min - start.a, Math.min(start.max - start.b, dj)); if (S[ka] === start.a + dj) return; S[ka] = start.a + dj; S[kb] = start.b + dj; const ins = d.querySelectorAll('input'); ins[0].value = S[ka]; ins[1].value = S[kb]; ausgaben(); neuZeichnen(); });
+  const ende = () => { start = null; }; f.addEventListener('pointerup', ende); f.addEventListener('pointercancel', ende);
+});
+let rafA = 0;
+const neuZeichnen = () => { cancelAnimationFrame(rafA); rafA = requestAnimationFrame(zeichneAnalyse); };
+[['#rVon', 'von'], ['#rBis', 'bis'], ['#rRefVon', 'refVon'], ['#rRefBis', 'refBis']].forEach(([s, k]) => $(s).addEventListener('input', e => {
+  let v = +e.target.value;
+  if (k === 'von') v = Math.min(v, S.bis - 4); if (k === 'bis') v = Math.max(v, S.von + 4);
+  if (k === 'refVon') v = Math.min(v, S.refBis - 4); if (k === 'refBis') v = Math.max(v, S.refVon + 4);
+  S[k] = v; e.target.value = v; ausgaben(); neuZeichnen();
+}));
+$('#rScheibe').addEventListener('input', e => { S.scheibe = +e.target.value; ausgaben(); neuZeichnen(); });
+$('#anaTabs').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; S.tab = b.dataset.t; zeichneAnalyse(); });
+$$('#v-analysen .toggles input').forEach(i => i.addEventListener('change', neuZeichnen));
+$('#segSchwelle').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.schw = b.dataset.s; zeichneAnalyse(); });
+$('#segVgl').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.vglModus = b.dataset.m; zeichneAnalyse(); });
+$('#selMonat').innerHTML = MONATE.map((m, i) => `<option value="${i}">${m}</option>`).join('');
+$('#selMonat').addEventListener('change', e => { S.monat = +e.target.value; zeichneAnalyse(); });
+$$('[data-hilfe]').forEach(b => b.addEventListener('click', () => { S.ltab = b.dataset.hilfe; location.hash = 'lernen'; }));
+$$('[data-zurueck]').forEach(a => a.addEventListener('click', e => { if (!S.sid) { e.preventDefault(); location.hash = 'start'; return; } S.tab = a.dataset.zurueck; }));
+
+function zeichneAnalyse() {
+  const m = S.meta[S.sid]; if (!m) return;
+  $('#anaTitel').textContent = 'Analysen: ' + m.name;
+  $('#anaBanner').innerHTML = banner(m);
+  $$('#anaTabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === S.tab));
+  $$('[data-p]').forEach(p => p.classList.toggle('hidden', p.dataset.p !== S.tab));
+  if (!S.st) return;
+  ({trend: aTrend, anomalie: aAnom, stripes: aStripes, schwelle: aSchwelle, monate: aMonate, regen: aRegen, vergleich: aVergleich, scheiben: aScheiben})[S.tab]();
+  analyseCheck(S.tab);
+}
+const letzte = (r, n) => { const p = r.x.map((x, i) => [x, r.y[i]]).filter(q => ok(q[1])).slice(-n); return {mw: mean(p.map(q => q[1])), von: p[0] && p[0][0], bis: p.length && p[p.length - 1][0]}; };
+const refText = () => `${S.refVon}–${S.refBis}`;
+
+function aTrend() {
+  const st = S.st, r = reihe(st, 'tm', S.von, S.bis), ref = refMittel(st, 'tm'), l10 = letzte(r, 10);
+  const d = ok(ref) && ok(l10.mw) ? l10.mw - ref : null;
+  kpis('kTrend', [
+    {v: fmt(ref) + ' °C', l: `Mittel im Referenzzeitraum ${refText()}`},
+    {v: fmt(l10.mw) + ' °C', l: `Mittel der letzten 10 Jahre (${l10.von ?? '–'}–${l10.bis || '–'})`},
+    {v: vz(d) + ' °C', l: 'Unterschied', c: d > 0 ? 'warmtxt' : 'coldtxt'}]);
+  const tr = [linie(r.x, r.y, 'Jahresmittel', F.muted, {mode: 'lines+markers', marker: {size: 4}, line: {color: F.muted, width: 1.2}, hovertemplate: '%{y:.1f} °C'})];
+  if ($('#tGlatt').checked) tr.push(linie(r.x, glatt(r.y), 'Trend (Durchschnitt über 5 Jahre)', F.ink, {line: {color: F.ink, width: 3}, hovertemplate: '%{y:.1f} °C'}));
+  if ($('#tRef').checked && ok(ref)) tr.push(waagrecht(r.x[0], r.x[r.x.length - 1], ref, `Referenzwert (${refText()})`, F.cold, 'solid'));
+  if ($('#tLin').checked) { const g = linreg(r.x, r.y); if (g) tr.push(linie(r.x, r.x.map(x => g.m * x + g.b), `Lineare Trendlinie (${vz(g.m * 10, 2)} °C pro 10 Jahre)`, F.warm, {line: {color: F.warm, width: 2, dash: 'dash'}, hoverinfo: 'skip'})); }
+  if ($('#tPerz').checked) { const ry = reihe(st, 'tm', S.refVon, S.refBis).y; const p1 = quant(ry, .01), p99 = quant(ry, .99); if (ok(p1)) { tr.push(waagrecht(r.x[0], r.x[r.x.length - 1], p1, '1. Perzentil', F.cold, 'dot')); tr.push(waagrecht(r.x[0], r.x[r.x.length - 1], p99, '99. Perzentil', F.warm, 'dot')); } }
+  plot('chTrend', tr, {yaxis: {title: {text: 'Temperatur (°C)'}}});
+}
+function aAnom() {
+  const st = S.st, r = reihe(st, 'tm', S.von, S.bis), ref = refMittel(st, 'tm');
+  if (!ok(ref)) { kpis('kAnom', [{v: '–', l: 'Im Referenzzeitraum gibt es keine vollständigen Jahre. Wähle einen anderen Referenzzeitraum.'}]); Plotly.purge('chAnom'); return; }
+  const a = r.y.map(v => ok(v) ? v - ref : null);
+  const p = r.x.map((x, i) => [x, a[i]]).filter(q => ok(q[1])).slice(-20);
+  const warm = p.filter(q => q[1] > 0).length;
+  kpis('kAnom', [{v: fmt(ref) + ' °C', l: `Referenzwert (${refText()})`}, {v: `${warm} von ${p.length}`, l: 'der letzten Jahre mit Daten waren wärmer als der Referenzwert', c: 'warmtxt'}]);
+  plot('chAnom', [{x: r.x, y: a, type: 'bar', marker: {color: a.map(v => v > 0 ? F.warm : F.cold)}, customdata: a.map(v => vz(v, 2)), hovertemplate: '%{x}: %{customdata} °C<extra></extra>'}], {showlegend: false, hovermode: 'closest', bargap: 0.1, yaxis: {title: {text: 'Abweichung (°C)'}, zeroline: true, zerolinecolor: F.ink}});
+}
+function aStripes() {
+  const st = S.st, r = reihe(st, 'tm', S.von, S.bis), ref = refMittel(st, 'tm');
+  streifen($('#anaStreifen'), r.x, r.y.map(v => ok(v) && ok(ref) ? v - ref : null), $('#stInfo'));
+  $('#stVon').textContent = r.x[0] ?? ''; $('#stBis').textContent = r.x[r.x.length - 1] ?? ''; $('#stInfo').innerHTML = '&nbsp;';
+}
+const SCHW = {heiss: ['heiße Tage', 'warm'], sommer: ['Sommertage', 'warm'], tropen: ['Tropennächte', 'warm'], frost: ['Frosttage', 'cold'], eis: ['Eistage', 'cold']};
+function aSchwelle() {
+  $$('#segSchwelle button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === S.schw));
+  const st = S.st, r = reihe(st, S.schw, S.von, S.bis), [name, fk] = SCHW[S.schw], c = F[fk];
+  const ref = refMittel(st, S.schw), l10 = letzte(r, 10);
+  kpis('kSchwelle', [{v: fmt(ref, 1), l: `${name} pro Jahr im Referenzzeitraum ${refText()}`}, {v: fmt(l10.mw, 1), l: `${name} pro Jahr in den letzten 10 Jahren`, c: fk + 'txt'}]);
+  plot('chSchwelle', [{x: r.x, y: r.y, type: 'bar', name: 'Anzahl pro Jahr', marker: {color: c, opacity: 0.75}, hovertemplate: '%{y} Tage'}, linie(r.x, glatt(r.y), 'Trend (Durchschnitt über 5 Jahre)', F.ink, {line: {color: F.ink, width: 3}, hovertemplate: '%{y:.1f}'})], {bargap: 0.1, yaxis: {title: {text: 'Anzahl der Tage'}, rangemode: 'tozero'}});
+}
+function aMonate() {
+  const st = S.st, nb = Math.max(S.von, S.bis - 29);
+  const gang = (a, b) => MK.map((_, m) => { const w = []; for (let j = a; j <= b; j++) w.push(monatswert(st, 'tm', j, m)); return mean(w); });
+  plot('chJahresgang', [linie(MK, gang(S.refVon, S.refBis), `Referenzzeitraum ${refText()}`, F.cold, {mode: 'lines+markers', line: {color: F.cold, width: 3}, hovertemplate: '%{y:.1f} °C'}), linie(MK, gang(nb, S.bis), `Letzte 30 Jahre (${nb}–${S.bis})`, F.warm, {mode: 'lines+markers', line: {color: F.warm, width: 3}, hovertemplate: '%{y:.1f} °C'})], {xaxis: {title: {text: 'Monat'}, type: 'category'}, yaxis: {title: {text: 'Temperatur (°C)'}}});
+  $('#selMonat').value = S.monat;
+  const x = [], y = []; for (let j = S.von; j <= S.bis; j++) { x.push(j); y.push(monatswert(st, 'tm', j, S.monat)); }
+  const g = linreg(x, y);
+  kpis('kMonat', [{v: g ? vz(g.m * 10, 2) + ' °C' : '–', l: `Trend im ${MONATE[S.monat]} pro 10 Jahre`, c: g && g.m > 0 ? 'warmtxt' : 'coldtxt'}]);
+  const tr = [linie(x, y, MONATE[S.monat] + '-Mittel', F.ink, {mode: 'markers', marker: {color: F.ink, size: 6}, hovertemplate: '%{y:.1f} °C'})];
+  if (g) tr.push(linie(x, x.map(v => g.m * v + g.b), 'Lineare Trendlinie', F.warm, {line: {color: F.warm, width: 3}, hoverinfo: 'skip'}));
+  plot('chMonat', tr, {yaxis: {title: {text: 'Temperatur (°C)'}}});
+}
+function aRegen() {
+  const st = S.st, r = reihe(st, 'rr', S.von, S.bis), hat = r.y.some(ok);
+  $('#regenLeer').classList.toggle('hidden', hat); $('#regenInhalt').classList.toggle('hidden', !hat);
+  if (!hat) return;
+  const ref = refMittel(st, 'rr'), l10 = letzte(r, 10), d = ok(ref) && ok(l10.mw) ? (l10.mw - ref) / ref * 100 : null;
+  kpis('kRegen', [{v: fmt(ref, 0) + ' mm', l: `Mittlere Jahressumme ${refText()}`}, {v: fmt(l10.mw, 0) + ' mm', l: 'Mittlere Jahressumme der letzten 10 Jahre'}, {v: vz(d, 0) + ' %', l: 'Unterschied'}]);
+  plot('chRegen', [{x: r.x, y: r.y, type: 'bar', name: 'Jahressumme', marker: {color: F.cold, opacity: 0.7}, hovertemplate: '%{y:.0f} mm'}, linie(r.x, glatt(r.y), 'Trend (Durchschnitt über 5 Jahre)', F.ink, {line: {color: F.ink, width: 3}, hovertemplate: '%{y:.0f} mm'})], {bargap: 0.1, yaxis: {title: {text: 'Niederschlag (mm)'}, rangemode: 'tozero'}});
+  const nb = Math.max(S.von, S.bis - 29);
+  const gang = (a, b) => MK.map((_, m) => { const w = []; for (let j = a; j <= b; j++) w.push(monatswert(st, 'rr', j, m)); return mean(w); });
+  plot('chRegenMonat', [{x: MK, y: gang(S.refVon, S.refBis), type: 'bar', name: `Referenzzeitraum ${refText()}`, marker: {color: F.mid}, hovertemplate: '%{y:.0f} mm'}, {x: MK, y: gang(nb, S.bis), type: 'bar', name: `Letzte 30 Jahre (${nb}–${S.bis})`, marker: {color: F.cold}, hovertemplate: '%{y:.0f} mm'}], {barmode: 'group', xaxis: {title: {text: 'Monat'}, type: 'category'}, yaxis: {title: {text: 'Niederschlag (mm)'}, rangemode: 'tozero'}});
+}
+const VFARBEN = () => [F.ink, F.warm, '#e08a00', '#2a9d8f', '#8e44ad'];
+async function aVergleich() {
+  const modus = S.vglModus; $$('#segVgl button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === modus));
+  $('#vglListe').innerHTML = S.vgl.map(id => `<span>${esc(S.meta[id].name)}<button data-weg="${esc(id)}" aria-label="${esc(S.meta[id].name)} entfernen">×</button></span>`).join('');
+  const ids = [S.sid, ...S.vgl], fa = VFARBEN(), tr = [], hinweis = [];
+  const sts = await Promise.all(ids.map(id => id === S.sid ? S.st : ladeStation(id).catch(() => null)));
+  if (S.tab !== 'vergleich') return;
+  const anom = (x, y, name) => { const ref = mean(y.filter((_, i) => x[i] >= S.refVon && x[i] <= S.refBis)); if (!ok(ref)) { hinweis.push(`${name}: keine Daten im Referenzzeitraum`); return null; } return y.map(v => ok(v) ? v - ref : null); };
+  const add = (x, y, name, color, dick) => { const full = {x, y}; let yy = modus === 'anom' ? anom(x, y, name) : y; if (!yy) return; const f = x.map((j, i) => j >= S.von && j <= S.bis); const xs = x.filter((_, i) => f[i]); yy = yy.filter((_, i) => f[i]); if ($('#vGlatt').checked) yy = glatt(yy); tr.push(linie(xs, yy, name, color, {line: {color, width: dick ? 3.5 : 2.2}, hovertemplate: '%{y:.1f} °C'})); };
+  sts.forEach((st, i) => { if (!st) return; const r = reihe(st, 'tm', -1e9, 1e9); add(r.x, r.y, S.meta[ids[i]].name, fa[i % fa.length], i === 0); });
+  if ($('#vDE').checked && DE) { const r = deReihe('Deutschland', -1e9, 1e9); add(r.x, r.y, 'Deutschland-Mittel', F.muted, false); }
+  if ($('#vLand').checked && DE) { const reg = region(S.meta[S.sid].land); const r = deReihe(reg, -1e9, 1e9); if (r) add(r.x, r.y, 'Mittel ' + reg.replace('Baden-Wuerttemberg', 'Baden-Württemberg'), F.cold, false); }
+  $('#vglHinweis').textContent = (modus === 'anom' ? `Jede Linie zeigt die Abweichung von ihrem eigenen Mittel im Referenzzeitraum ${refText()}. So kann man Orte vergleichen, die unterschiedlich warm sind. ` : '') + hinweis.join(' · ');
+  plot('chVgl', tr, {yaxis: {title: {text: modus === 'anom' ? 'Abweichung (°C)' : 'Temperatur (°C)'}, zeroline: modus === 'anom', zerolinecolor: F.muted}, xaxis: {range: [S.von, S.bis]}, legend: {orientation: 'h', x: 0, y: -0.18}, margin: {l: 58, r: 14, t: 12, b: 90}});
+}
+suche($('#vglInput'), $('#vglTreffer'), id => { if (id !== S.sid && !S.vgl.includes(id) && S.vgl.length < 4) S.vgl.push(id); aVergleich(); });
+$('#vglListe').addEventListener('click', e => { const b = e.target.closest('[data-weg]'); if (!b) return; S.vgl = S.vgl.filter(v => v !== b.dataset.weg); aVergleich(); });
+function aScheiben() {
+  const st = S.st, r = reihe(st, 'tm', S.von, S.bis), n = S.scheibe, tr = [];
+  for (let a = S.von; a <= S.bis; a += n) {
+    const b = Math.min(S.bis, a + n - 1), y = r.y.filter((v, i) => r.x[i] >= a && r.x[i] <= b && ok(v));
+    if (y.length < 3) continue;
+    tr.push({y, x: y.map(() => `${a}–${b}`), type: 'box', name: `${a}–${b}`, boxpoints: 'all', jitter: 0.4, pointpos: 0, marker: {color: F.ink, size: 4}, line: {color: F.ink}, fillcolor: 'rgba(0,0,0,0)', hoverinfo: 'y'});
+  }
+  plot('chScheiben', tr, {showlegend: false, hovermode: 'closest', xaxis: {title: {text: 'Zeitscheibe'}, type: 'category'}, yaxis: {title: {text: 'Jahresmittel (°C)'}}});
+}
+
+// ---------- Lernen (Beispiel Karlsruhe) ----------
+let KA = null;
+const lern = {trend: new Set(), schw: new Set(), mon: new Set(), monTrend: false, sch: 0};
+async function zeichneLernen() {
+  $$('#lernTabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.l === S.ltab));
+  $$('[data-lp]').forEach(p => p.classList.toggle('hidden', p.dataset.lp !== S.ltab));
+  $$('[data-zurueck]').forEach(a => a.textContent = S.sid ? 'Zurück zur Analyse' : 'Station auswählen');
+  if (!KA) { try { KA = await ladeStation('KA'); } catch (e) { $('#lernLade').textContent = 'Beispieldaten konnten nicht geladen werden.'; return; } }
+  $('#lernLade').classList.add('hidden');
+  ({trend: lTrend, anomalie: lAnom, stripes: lStripes, schwelle: lSchwelle, monate: lMonate, scheiben: lScheiben})[S.ltab]();
+}
+$('#lernTabs').addEventListener('click', e => { const b = e.target.closest('button[data-l]'); if (!b) return; S.ltab = b.dataset.l; zeichneLernen(); });
+const toggleKnopf = (set, k, b) => { if (set.has(k)) set.delete(k); else set.add(k); b.setAttribute('aria-pressed', set.has(k)); };
+
+function lTrend() {
+  const r = reihe(KA, 'tm', 1800, 1830), ref = mean(r.y);
+  $('#lRefWert').textContent = fmt(ref) + ' °C';
+  const tr = [linie(r.x, r.y, 'Jahresmittel', F.muted, {mode: 'lines+markers', marker: {size: 5}, hovertemplate: '%{y:.1f} °C'})];
+  if (lern.trend.has('glatt')) tr.push(linie(r.x, glatt(r.y), 'Trend (Durchschnitt über 5 Jahre)', F.ink, {line: {color: F.ink, width: 3, dash: 'dash'}, hovertemplate: '%{y:.1f} °C'}));
+  if (lern.trend.has('ref')) tr.push(waagrecht(1800, 1830, ref, 'Referenzwert', F.cold, 'solid'));
+  if (lern.trend.has('perz')) { tr.push(waagrecht(1800, 1830, quant(r.y, .01), '1. Perzentil', F.cold, 'dot')); tr.push(waagrecht(1800, 1830, quant(r.y, .99), '99. Perzentil', F.warm, 'dot')); }
+  plot('lchTrend', tr, {yaxis: {title: {text: 'Temperatur (°C)'}, range: [7.5, 12.5]}});
+}
+$('#lTrendKn').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; toggleKnopf(lern.trend, b.dataset.k, b); lTrend(); });
+
+const UEB = [[1900, 6], [1901, 7], [1902, 10], [1903, 13]];
+$('#lAnomTab').innerHTML = UEB.map(([j, t], i) => `<tr><td>${j}</td><td>${t} °C</td><td>10 °C</td><td><input inputmode="decimal" aria-label="Anomalie ${j}" data-i="${i}"> °C</td></tr>`).join('');
+const zahl = s => { const t = String(s).trim().replace(',', '.').replace('−', '-').replace('–', '-').replace(/\s/g, ''); return t === '' ? null : Number(t); };
+function lAnom() {
+  const ins = $$('#lAnomTab input'); let alle = true; const fb = [];
+  ins.forEach((inp, i) => { const v = zahl(inp.value), soll = UEB[i][1] - 10; inp.classList.remove('richtig', 'falsch'); if (v === null || Number.isNaN(v)) { alle = false; return; } if (Math.abs(v - soll) < 1e-9) inp.classList.add('richtig'); else { inp.classList.add('falsch'); alle = false; fb.push(`Überprüfe das Jahr ${UEB[i][0]}.`); } });
+  $('#lAnomFeedback').textContent = alle ? 'Super, alles richtig! Rechts siehst du das Diagramm.' : fb.join(' ');
+  if (alle) plot('lchAnom', [{x: UEB.map(u => String(u[0])), y: UEB.map(u => u[1] - 10), type: 'bar', marker: {color: UEB.map(u => u[1] - 10 > 0 ? F.warm : F.cold)}, customdata: UEB.map(u => vz(u[1] - 10, 0)), hovertemplate: '%{x}: %{customdata} °C<extra></extra>'}], {showlegend: false, hovermode: 'closest', xaxis: {type: 'category'}, yaxis: {title: {text: 'Temperaturanomalie (°C)'}, zeroline: true, zerolinecolor: F.ink}});
+  else Plotly.purge('lchAnom');
+}
+$('#lAnomTab').addEventListener('input', lAnom);
+
+function lStripes() {
+  const ref = mean(reihe(KA, 'tm', 1800, 1830).y), r = reihe(KA, 'tm', 1800, 1805);
+  const a = r.y.map(v => Math.round((v - ref) * 10) / 10);
+  $('#lStripesTab').innerHTML = '<thead><tr><th>Jahr</th><th>Jahresmittel</th><th>Referenzwert</th><th>Anomalie</th></tr></thead><tbody>' + r.x.map((j, i) => `<tr><td>${j}</td><td>${fmt(r.y[i])} °C</td><td>${fmt(ref)} °C</td><td class="${a[i] > 0 ? 'warmtxt' : 'coldtxt'}"><b>${vz(a[i])} °C</b></td></tr>`).join('') + '</tbody>';
+  lStreifenMalen(r.x, a);
+  $('#lStreifenJahre').innerHTML = r.x.map(j => `<span>${j}</span>`).join('');
+}
+
+const LJ = [1800, 1801, 1802, 1803, 1804, 1805];
+$('#lSchwKn').innerHTML = LJ.map(j => `<button data-j="${j}" aria-pressed="false">${j}</button>`).join('');
+$('#lMonKn').innerHTML = LJ.map(j => `<button data-j="${j}" aria-pressed="false">${j}</button>`).join('');
+function lSchwelle() {
+  const r = reihe(KA, 'heiss', 1800, 1805);
+  $('#lSchwTab').innerHTML = '<thead><tr><th>Jahr</th><th>Anzahl heißer Tage</th></tr></thead><tbody>' + r.x.map((j, i) => `<tr><td>${j}</td><td>${r.y[i] ?? '–'}</td></tr>`).join('') + '</tbody>';
+  const x = LJ.filter(j => lern.schw.has(j));
+  plot('lchSchw', [{x: x.map(String), y: x.map(j => r.y[j - 1800]), type: 'bar', marker: {color: F.warm}, hovertemplate: '%{y} heiße Tage<extra></extra>'}], {showlegend: false, hovermode: 'closest', xaxis: {type: 'category', categoryorder: 'array', categoryarray: LJ.map(String)}, yaxis: {title: {text: 'Anzahl heißer Tage'}, range: [0, 20]}});
+}
+$('#lSchwKn').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; toggleKnopf(lern.schw, +b.dataset.j, b); lSchwelle(); });
+function lMonate() {
+  const y = LJ.map(j => monatswert(KA, 'tm', j, 0)), gm = linreg(LJ, y);
+  if (gm) mc($('#lcMonVermutung'), 'x', {t: 'Erst vermuten, dann prüfen', f: 'Was glaubst du: Wird der Januar von 1800 bis 1805 wärmer oder kälter? Tippe auf deine Vermutung und drücke danach auf „Trend“.', o: ['wärmer', 'kälter', 'bleibt gleich'], r: gm.m > 0.05 ? 0 : gm.m < -0.05 ? 1 : 2, e: 'Die Trendlinie zeigt es. Aber Vorsicht: 6 Jahre sind viel zu kurz für eine Aussage über das Klima! Dafür braucht man mindestens 30 Jahre.', h: 'Das stimmt nicht ganz. Schau dir die Werte in der Tabelle an oder drücke auf „Trend“ – und versuche es dann noch einmal.'});
+  $('#lMonTab').innerHTML = '<thead><tr><th>Jahr</th><th>Mittlere Temperatur im Januar</th></tr></thead><tbody>' + LJ.map((j, i) => `<tr><td>${j}</td><td>${fmt(y[i], 2)} °C</td></tr>`).join('') + '</tbody>';
+  const x = LJ.filter(j => lern.mon.has(j)), yy = x.map(j => y[j - 1800]);
+  const tr = [linie(x, yy, 'Januar-Mittel', F.ink, {mode: 'markers', marker: {size: 12, color: F.ink}, hovertemplate: '%{y:.2f} °C<extra></extra>'})];
+  if (lern.monTrend && x.length >= 2) { const g = linreg(x, yy) || (x.length === 2 ? {m: (yy[1] - yy[0]) / (x[1] - x[0]), b: yy[0] - (yy[1] - yy[0]) / (x[1] - x[0]) * x[0]} : null); if (g) tr.push(linie(x, x.map(v => g.m * v + g.b), 'Trend', F.warm, {line: {color: F.warm, width: 3}, hoverinfo: 'skip'})); }
+  plot('lchMon', tr, {showlegend: false, hovermode: 'closest', xaxis: {range: [1799.5, 1805.5], dtick: 1}, yaxis: {title: {text: 'Temperatur (°C)'}, range: [-6, 5]}});
+}
+$('#lMonKn').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; toggleKnopf(lern.mon, +b.dataset.j, b); lMonate(); });
+$('#lMonTrend').addEventListener('click', e => { lern.monTrend = !lern.monTrend; e.currentTarget.setAttribute('aria-pressed', lern.monTrend); lMonate(); });
+
+const SCH_TITEL = ['1. Die Jahresmittel von 1801 bis 1830', '2. In 5-Jahres-Zeitscheiben eingefärbt', '3. Jede Zeitscheibe als Boxplot', '4. Boxplots ohne die Einzelwerte'];
+function lScheiben() {
+  const r = reihe(KA, 'tm', 1801, 1830), grp = r.x.map(j => Math.floor((j - 1801) / 5)), lab = g => `${1801 + g * 5}–${1805 + g * 5}`;
+  const fa = [F.cold, F.warm, '#e08a00', '#2a9d8f', '#8e44ad', F.ink];
+  $('#lSchTitel').textContent = SCH_TITEL[lern.sch];
+  $('#lSchZurueck').disabled = lern.sch === 0; $('#lSchWeiter').disabled = lern.sch === 3;
+  let tr;
+  if (lern.sch === 0) tr = [linie(r.x, r.y, 'Jahresmittel', F.muted, {mode: 'lines+markers', marker: {size: 6}, hovertemplate: '%{x}: %{y:.1f} °C<extra></extra>'})];
+  else if (lern.sch === 1) tr = [0, 1, 2, 3, 4, 5].map(g => ({x: r.x.filter((_, i) => grp[i] === g), y: r.y.filter((_, i) => grp[i] === g), type: 'scatter', mode: 'markers', name: lab(g), marker: {size: 11, color: fa[g]}, hovertemplate: '%{x}: %{y:.1f} °C<extra></extra>'}));
+  else tr = [0, 1, 2, 3, 4, 5].map(g => ({y: r.y.filter((_, i) => grp[i] === g), x: r.y.filter((_, i) => grp[i] === g).map(() => lab(g)), type: 'box', name: lab(g), boxpoints: lern.sch === 2 ? 'all' : false, jitter: 0.3, pointpos: 0, marker: {color: fa[g], size: 7}, line: {color: fa[g]}, hoverinfo: 'y'}));
+  plot('lchSch', tr, {showlegend: lern.sch === 1, hovermode: 'closest', xaxis: lern.sch >= 2 ? {type: 'category', title: {text: 'Zeitscheibe'}} : {}, yaxis: {title: {text: 'Temperatur (°C)'}, range: [7.5, 12.5]}});
+}
+$('#lSchZurueck').addEventListener('click', () => { lern.sch = Math.max(0, lern.sch - 1); lScheiben(); });
+$('#lSchWeiter').addEventListener('click', () => { lern.sch = Math.min(3, lern.sch + 1); lScheiben(); });
+
+
+
+// ---------- Fachbegriffe (Glossar) ----------
+const GLOSSAR = {
+  jahresmittel: ['Jahresmittel', 'Der Durchschnitt aller Tagesmittel eines Jahres. Er sagt, wie warm ein Jahr insgesamt war.'],
+  monatsmittel: ['Monatsmittel', 'Der Durchschnitt aller Tagesmittel eines Monats, z. B. aus den 31 Tagen im Januar.'],
+  trend: ['Trend', 'Die Richtung, in die sich Werte über eine lange Zeit entwickeln – z. B. ob es wärmer wird. In der App zeigt die dunkle Linie den Trend: Für jedes Jahr wird der Durchschnitt aus diesem Jahr und je zwei Jahren davor und danach berechnet (Durchschnitt über 5 Jahre). So werden die Sprünge von Jahr zu Jahr ausgeglichen.'],
+  lineartrend: ['Lineare Trendlinie', 'Eine gerade Linie, die so gut wie möglich zu allen Punkten passt. Steigt sie an, wird es im Mittel wärmer. Die Zahl „pro 10 Jahre“ sagt, um wie viel.'],
+  referenzwert: ['Referenzwert', 'Ein Vergleichswert: der Mittelwert über den Referenzzeitraum. Mit ihm vergleicht man die anderen Jahre.'],
+  referenzzeitraum: ['Referenzzeitraum', 'Ein längerer Zeitraum, meist 30 Jahre, der als Vergleich dient. Fachleute nehmen oft 1961–1990. Du kannst ihn mit dem blauen Schieberegler einstellen.'],
+  perzentil: ['Perzentile', 'Sie teilen die der Größe nach sortierten Werte in 100 gleich große Teile. Unter dem 1. Perzentil liegt 1 % der Werte, unter dem 99. Perzentil 99 %. Werte außerhalb sind sehr ungewöhnlich.'],
+  anomalie: ['Temperaturanomalie', 'Die Abweichung vom Referenzwert: Jahresmittel minus Referenzwert. Positiv (+) heißt wärmer, negativ (−) heißt kälter als üblich.'],
+  stripes: ['Warming Stripes', 'Jedes Jahr wird als farbiger Streifen gezeichnet: blau = kälter, rot = wärmer als der Referenzwert. Je dunkler, desto größer die Abweichung. Erfunden hat sie der britische Klimaforscher Ed Hawkins.'],
+  schwellentage: ['Schwellentage', 'Tage, an denen die Temperatur eine bestimmte Grenze über- oder unterschreitet, z. B. heiße Tage mit mindestens 30 °C.'],
+  niederschlag: ['Niederschlag', 'Wasser, das aus der Luft auf den Boden fällt: Regen, Schnee oder Hagel. 1 mm Niederschlag = 1 Liter Wasser pro Quadratmeter.'],
+  zeitscheibe: ['Zeitscheibe', 'Ein Abschnitt aus mehreren aufeinanderfolgenden Jahren, z. B. 1991–2020. Die Länge stellst du mit dem Schieberegler ein.'],
+  boxplot: ['Boxplot', 'Ein Diagramm, das zeigt, wie Werte verteilt sind. Der Kasten umfasst die mittlere Hälfte der Werte, der Strich darin ist der Median. Die Linien reichen bis zu den übrigen Werten.'],
+  median: ['Median', 'Der Wert in der Mitte, wenn man alle Werte der Größe nach sortiert. Die eine Hälfte der Werte liegt darunter, die andere darüber.']
+};
+const gl = document.createElement('div'); gl.id = 'glossar'; gl.hidden = true; gl.setAttribute('role', 'dialog'); document.body.appendChild(gl);
+let glVon = null;
+const glZu = () => { gl.hidden = true; glVon = null; };
+document.addEventListener('click', e => {
+  const t = e.target.closest('.begriff');
+  if (t) {
+    e.preventDefault();
+    if (glVon === t) { glZu(); return; }
+    const [titel, text] = GLOSSAR[t.dataset.b] || [t.textContent, ''];
+    gl.innerHTML = `<button aria-label="Schließen">×</button><b>${esc(titel)}</b>${esc(text)}`;
+    gl.hidden = false; glVon = t;
+    const r = t.getBoundingClientRect(), w = gl.offsetWidth;
+    gl.style.left = Math.max(12, Math.min(scrollX + r.left, scrollX + innerWidth - w - 12)) + 'px';
+    gl.style.top = (scrollY + r.bottom + 8) + 'px';
+    return;
+  }
+  if (!gl.hidden && !gl.contains(e.target)) glZu();
+  if (e.target.closest('#glossar button')) glZu();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') glZu(); });
+window.addEventListener('hashchange', glZu);
+
+// ---------- Forscherfragen als aufklappbares Piktogramm ----------
+const FICON = '<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="var(--cold)"/><path d="M12.5 13.2a4.6 4.6 0 1 1 6.6 4.1c-1.3.7-2.1 1.6-2.1 3v.9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle class="punkt" cx="17" cy="25.4" r="1.9" fill="#fff"/></svg>';
+$$('.frage').forEach((f, i) => {
+  const st = f.querySelector('strong'); if (st) st.remove();
+  f.id = 'frage' + i; f.classList.add('hidden');
+  const b = document.createElement('button');
+  b.className = 'fbtn'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', f.id);
+  b.innerHTML = FICON + '<span>Forscherfrage</span>';
+  b.addEventListener('click', () => { const auf = f.classList.toggle('hidden') === false; b.setAttribute('aria-expanded', auf); });
+  const panel = f.closest('[data-p],[data-schirm]');
+  const kopf = panel && panel.querySelector('.paneelkopf');
+  if (kopf) {
+    const hilfe = kopf.querySelector('[data-hilfe]');
+    const gruppe = document.createElement('span'); gruppe.className = 'kopfknoepfe';
+    gruppe.appendChild(b); if (hilfe) gruppe.appendChild(hilfe);
+    kopf.appendChild(gruppe); kopf.after(f);
+  } else if (panel) {
+    const seg = panel.querySelector('.seg');
+    const zeile = document.createElement('div'); zeile.style.margin = '12px 0 0';
+    zeile.appendChild(b); (seg || panel.firstElementChild).after(zeile); zeile.after(f);
+  }
+});
+
+
+// ---------- Kurz-Checks (Fragen mit direkter Rückmeldung) ----------
+const CHECKICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function mc(el, key, q) {
+  if (!el) return;
+  if (!q) { el.hidden = true; return; }
+  el.hidden = false;
+  if (el.dataset.key === key) return;
+  el.dataset.key = key;
+  el.innerHTML = `<div class="check-kopf">${CHECKICON}<b>${esc(q.t || 'Kurz-Check')}</b></div><p class="check-frage">${esc(q.f)}</p><div class="check-opt">${q.o.map((o, i) => `<button data-i="${i}">${esc(o)}</button>`).join('')}</div><p class="check-fb" aria-live="polite"></p>`;
+  el.querySelector('.check-opt').onclick = e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    const fb = el.querySelector('.check-fb');
+    if (+b.dataset.i === q.r) { b.classList.add('richtig'); el.querySelectorAll('.check-opt button').forEach(x => x.disabled = true); fb.className = 'check-fb ok'; fb.textContent = 'Richtig! ' + q.e; }
+    else { b.classList.add('falsch'); b.disabled = true; fb.className = 'check-fb nein'; fb.textContent = q.h || 'Nicht ganz – schau noch einmal genau hin und versuche es erneut.'; }
+  };
+}
+// Statische Fragen in den Lerneinheiten
+mc($('#lcTrend1'), 'x', {f: 'Warum bildet man für den Trend den Durchschnitt über 5 Jahre?', o: ['Weil nur alle 5 Jahre gemessen wird', 'Damit die Linie ruhiger wird und man die Richtung besser erkennt', 'Damit die Temperaturen höher werden'], r: 1, e: 'Die Sprünge von Jahr zu Jahr werden ausgeglichen. So sieht man, wohin sich die Werte über lange Zeit entwickeln.'});
+mc($('#lcTrend2'), 'x', {f: 'Ein Jahr liegt im Diagramm über der Linie des Referenzwerts. Was bedeutet das?', o: ['Es war wärmer als im Durchschnitt des Referenzzeitraums', 'Es war das wärmste Jahr überhaupt', 'Es war kälter als üblich'], r: 0, e: 'Über dem Referenzwert heißt: wärmer als der Vergleichswert. Ob es das wärmste Jahr war, sieht man daran allein nicht.'});
+mc($('#lcAnom'), 'x', {f: 'Ein Jahr hat eine Temperaturanomalie von −1,5 °C. Was heißt das?', o: ['Die Durchschnittstemperatur in dem Jahr war −1,5 °C', 'Das Jahr war 1,5 °C wärmer als der Referenzwert', 'Das Jahr war 1,5 °C kälter als der Referenzwert'], r: 2, e: 'Das Minus zeigt: Das Jahresmittel lag 1,5 °C unter dem Referenzwert. In den Diagrammen wäre der Balken blau.'});
+mc($('#lcSch'), 'x', {f: 'Was zeigt der Strich in der Mitte des Kastens bei einem Boxplot?', o: ['Den höchsten Wert', 'Den Median', 'Die Anzahl der Jahre'], r: 1, e: 'Der Median ist der mittlere Wert: Die Hälfte der Jahre liegt darunter, die andere Hälfte darüber.'});
+
+// Zählübung Schwellentage
+const ZAEHL = [27.5, 31.2, 29.9, 30.0, 33.4, 24.1, 30.8, 28.6, 26.0, 31.5];
+$('#lZaehlChips').innerHTML = ZAEHL.map(v => `<span>${fmt(v)} °C</span>`).join('');
+const zaehlPruefen = () => {
+  const soll = {lZHeiss: ZAEHL.filter(v => v >= 30).length, lZSommer: ZAEHL.filter(v => v >= 25).length}, fb = $('#lZaehlFb'); let alle = true; const t = [];
+  Object.entries(soll).forEach(([id, n]) => { const inp = $('#' + id), v = zahl(inp.value); inp.classList.remove('richtig', 'falsch'); if (v === null || Number.isNaN(v)) { alle = false; return; } if (v === n) inp.classList.add('richtig'); else { inp.classList.add('falsch'); alle = false; t.push(id === 'lZHeiss' ? 'Heiße Tage: Zähle noch einmal. Tipp: Auch genau 30,0 °C zählt!' : 'Sommertage: Zähle noch einmal. Tipp: Jeder heiße Tag ist auch ein Sommertag.'); } });
+  fb.className = 'check-fb ' + (alle ? 'ok' : 'nein');
+  fb.textContent = alle ? 'Richtig! 5 heiße Tage und 9 Sommertage. 29,9 °C ist knapp kein heißer Tag, 30,0 °C schon.' : t.join(' ');
+};
+['#lZHeiss', '#lZSommer'].forEach(s => $(s).addEventListener('input', zaehlPruefen));
+
+// Streifen selbst einfärben
+const lst = {wahl: [], loesung: false};
+function lStreifenMalen(jahre, anom) {
+  const svg = $('#lStreifen'), FB = {rot: '#d6604d', blau: '#4393c3'};
+  if (lst.loesung) { streifen(svg, jahre, anom); return; }
+  svg.setAttribute('viewBox', `0 0 ${jahre.length} 1`); svg.setAttribute('preserveAspectRatio', 'none');
+  svg.innerHTML = jahre.map((j, i) => `<rect x="${i}" y="0" width="0.96" height="1" fill="${FB[lst.wahl[i]] || '#c8ced3'}" data-i="${i}"><title>${j}</title></rect>`).join('');
+  const fb = $('#lStreifenFb');
+  if (lst.wahl.filter(Boolean).length < jahre.length) { fb.className = 'check-fb'; fb.textContent = `${lst.wahl.filter(Boolean).length} von ${jahre.length} Streifen gefärbt.`; return; }
+  const falsch = jahre.filter((j, i) => (anom[i] > 0 ? 'rot' : 'blau') !== lst.wahl[i]);
+  fb.className = 'check-fb ' + (falsch.length ? 'nein' : 'ok');
+  fb.textContent = falsch.length ? `Fast! Schau dir noch einmal ${falsch.join(', ')} an. Positive Anomalie = rot, negative = blau.` : 'Richtig! Wenn du jetzt „Lösung zeigen“ drückst, siehst du auch, wie dunkel die Streifen sein müssten.';
+}
+$('#lStreifen').addEventListener('click', e => { const r = e.target.closest('rect'); if (!r || lst.loesung) return; const i = +r.dataset.i; lst.wahl[i] = lst.wahl[i] === 'rot' ? 'blau' : 'rot'; lStripes(); });
+$('#lStreifenLoesung').addEventListener('click', e => { lst.loesung = !lst.loesung; e.currentTarget.textContent = lst.loesung ? 'Selbst einfärben' : 'Lösung zeigen'; $('#lStreifenFb').textContent = lst.loesung ? 'So sehen die echten Warming Stripes aus.' : ''; lStripes(); });
+
+// Kurz-Checks in den Analysen: Fragen zum Ablesen aus den echten Daten
+['trend', 'anomalie', 'schwelle', 'monate', 'regen'].forEach(t => {
+  const d = document.createElement('div'); d.className = 'check'; d.id = 'ac-' + t; d.hidden = true;
+  (t === 'regen' ? $('#regenInhalt') : $(`[data-p="${t}"]`)).appendChild(d);
+});
+function jahrFrage(r, max, wert) {
+  const p = r.x.map((j, i) => [j, r.y[i]]).filter(q => ok(q[1]));
+  if (p.length < 6) return null;
+  const sortiert = [...p].sort((a, b) => max ? b[1] - a[1] : a[1] - b[1]);
+  const best = sortiert[0];
+  if (sortiert[1][1] === best[1]) return null;
+  const rest = sortiert.filter(q => q[1] !== best[1]);
+  const dis = [rest[Math.floor(rest.length * 0.35)], rest[Math.floor(rest.length * 0.7)]].map(q => q[0]).filter((j, i, a) => a.indexOf(j) === i && j !== best[0]);
+  const o = [best[0], ...dis].sort((a, b) => a - b);
+  return {o: o.map(String), r: o.indexOf(best[0]), best, wert};
+}
+function analyseCheck(t) {
+  const st = S.st, key = [S.sid, S.von, S.bis, S.refVon, S.refBis, S.schw].join('|'), el = $('#ac-' + t);
+  if (!st || !el) return;
+  if (t === 'trend') {
+    const q = jahrFrage(reihe(st, 'tm', S.von, S.bis), true);
+    mc(el, key, q && {t: 'Kurz-Check: Lies ab!', f: 'In welchem Jahr war es im gewählten Zeitraum am wärmsten?', o: q.o, r: q.r, e: `${q.best[0]} war mit ${fmt(q.best[1])} °C im Jahresmittel das wärmste Jahr. Liegt es eher am Anfang oder am Ende des Zeitraums?`});
+  } else if (t === 'anomalie') {
+    const ref = refMittel(st, 'tm'), r = reihe(st, 'tm', S.von, S.bis);
+    const p = r.x.map((j, i) => [j, r.y[i]]).filter(q => ok(q[1])).slice(-10);
+    if (!ok(ref) || p.length < 10) { mc(el, key, null); return; }
+    const n = p.filter(q => q[1] > ref).length;
+    const o = [...new Set([n, n - 3, n + 3, n <= 5 ? n + 6 : n - 6].filter(v => v >= 0 && v <= 10))].sort((a, b) => a - b);
+    mc(el, key, {t: 'Kurz-Check: Zähle!', f: `Wie viele der letzten 10 Jahre (${p[0][0]}–${p[9][0]}) waren wärmer als der Referenzwert?`, o: o.map(String), r: o.indexOf(n), e: `${n} von 10 Balken sind rot.` + (n >= 8 ? ' Fast alle der letzten Jahre waren also wärmer als früher.' : '')});
+  } else if (t === 'schwelle') {
+    const q = jahrFrage(reihe(st, S.schw, S.von, S.bis), true), name = SCHW[S.schw][0];
+    mc(el, key, q && q.best[1] > 0 ? {t: 'Kurz-Check: Lies ab!', f: `In welchem Jahr gab es die meisten ${name.replace('heiße', 'heißen')}?`, o: q.o, r: q.r, e: `${q.best[0]} gab es ${q.best[1]} ${name}.`} : null);
+  } else if (t === 'monate') {
+    const nb = Math.max(S.von, S.bis - 29), g = (a, b, m) => { const w = []; for (let j = a; j <= b; j++) w.push(monatswert(st, 'tm', j, m)); return mean(w); };
+    const diff = MONATE.map((_, m) => { const a = g(S.refVon, S.refBis, m), b = g(nb, S.bis, m); return ok(a) && ok(b) ? b - a : null; });
+    if (diff.some(v => !ok(v))) { mc(el, key, null); return; }
+    const ord = diff.map((v, m) => [m, v]).sort((a, b) => b[1] - a[1]);
+    const o = [ord[0][0], ord[6][0], ord[11][0]].sort((a, b) => a - b);
+    mc(el, key, {t: 'Kurz-Check: Lies ab!', f: 'In welchem Monat ist der Abstand zwischen der blauen und der roten Linie am größten?', o: o.map(m => MONATE[m]), r: o.indexOf(ord[0][0]), e: `Im ${MONATE[ord[0][0]]} ist es in den letzten 30 Jahren um ${fmt(ord[0][1])} °C ${ord[0][1] >= 0 ? 'wärmer' : 'kälter'} als im Referenzzeitraum.`});
+  } else if (t === 'regen') {
+    const q = jahrFrage(reihe(st, 'rr', S.von, S.bis), false);
+    mc(el, key, q && {t: 'Kurz-Check: Lies ab!', f: 'Welches Jahr war im gewählten Zeitraum am trockensten?', o: q.o, r: q.r, e: `${q.best[0]} fielen nur ${fmt(q.best[1], 0)} mm Niederschlag – der kleinste Balken.`});
+  }
+}
+
+// ---------- Design-Wechsel (hell/dunkel) ----------
+const neuFarben = () => { leseFarben(); if (karte) { karte.eachLayer(l => { if (l.feature) l.setStyle({color: F.muted, fillColor: l.feature.properties.k === 'DE' ? F.land : F.nachbar}); }); } zeichne(aktuelleAnsicht()); heroStreifen(); };
+new MutationObserver(neuFarben).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', neuFarben);
+
+function heroStreifen() {
+  if (!DE) return;
+  const r = deReihe('Deutschland', -1e9, 1e9), ref = mean(r.y.filter((_, i) => r.x[i] >= 1961 && r.x[i] <= 1990));
+  streifen($('#heroStreifen'), r.x, r.y.map(v => ok(v) ? v - ref : null));
+  $('#heroVon').textContent = r.x[0]; $('#heroBis').textContent = r.x[r.x.length - 1];
+}
+
+// ---------- Start ----------
+(async () => {
+  try {
+    const [stationen, de, grenzen] = await Promise.all([holeJSON('data/stationen.json'), holeJSON('data/deutschland.json'), holeJSON('data/grenzen.json')]);
+    stationen.forEach(m => S.meta[m.id] = m);
+    DE = de; heroStreifen();
+    baueKarte(grenzen, stationen);
+    $('#stinfo').innerHTML = `<p><b>${stationen.length.toLocaleString('de-DE')} Stationen</b> stehen zur Auswahl. Tipp: Die <a href="#start" id="kaTipp">Karlsruher Klimareihe</a> reicht bis 1779 zurück.</p>`;
+    $('#kaTipp').addEventListener('click', e => { e.preventDefault(); waehle('KA', 'fly'); });
+    const gemerkt = store.get('station');
+    if (gemerkt && S.meta[gemerkt]) await waehle(gemerkt);
+  } catch (e) {
+    $('#stinfo').innerHTML = '<p class="banner">Die Daten konnten nicht geladen werden. Bitte lade die Seite neu.</p>';
+  }
+  route();
+})();
+}
+</script>
+</body>
+</html>
