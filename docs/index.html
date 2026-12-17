@@ -200,6 +200,7 @@ nav.haupt a.aus{opacity:.4;pointer-events:none}
 .lg-med{width:16px;height:0;border-top:2px solid var(--ink)}
 .lg-ant{width:2px;height:14px;background:var(--ink)}
 .lg-pkt{width:6px;height:6px;border-radius:50%;background:var(--ink);opacity:.55}
+.beispiel{margin:16px 0 4px;font-size:17px}
 .loesung{margin:12px 0 0;border-top:1px solid var(--line);padding-top:8px}
 .loesung summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:6px;color:var(--warn)}
 .loesung .held{margin:6px 0 0}.loesung .held b{font-size:32px}
@@ -492,10 +493,12 @@ body.mit-drawer main .wrap{margin-right:max(20px,calc(480px + 20px));margin-left
 
     <div data-lp="monate" class="hidden">
       <div class="merke">Das <b>Monatsmittel</b> ist der Mittelwert aller Tagesmittel eines Monats. Die <b>lineare Trendlinie</b> ist die Ausgleichsgerade, die den Verlauf der Werte am besten annähert (lineare Regression).</div>
+      <h4 class="beispiel">Beispiel: Monatsmittel im Januar, Karlsruhe 1800–1805</h4>
+      <p>Die Tabelle zeigt für jedes Jahr das Monatsmittel des Januars, also den Mittelwert aller Tagesmittel vom 1. bis 31. Januar.</p>
       <div class="lern-grid">
         <div>
           <div style="overflow-x:auto"><table id="lMonTab"></table></div>
-          <p>Wähle Jahre aus, um ihre Januar-Mittel im Diagramm anzuzeigen, und blende anschließend den Trend ein.</p>
+          <p>Wähle Jahre aus, um ihr Monatsmittel im Diagramm anzuzeigen, und blende anschließend den Trend ein.</p>
         </div>
         <div>
           <div class="toggles" id="lMonKn" style="margin:0 0 4px"></div>
@@ -1121,12 +1124,12 @@ function lSchwelle() {
 $('#lSchwKn').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; toggleKnopf(lern.schw, +b.dataset.j, b); lSchwelle(); });
 function lMonate() {
   const y = LJ.map(j => monatswert(KA, 'tm', j, 0)), gm = linreg(LJ, y);
-  $('#lMonTab').innerHTML = '<thead><tr><th>Jahr</th><th>Januar-Mittel</th></tr></thead><tbody>' + LJ.map((j, i) => `<tr><td>${j}</td><td>${fmt(y[i], 2)} °C</td></tr>`).join('') + '</tbody>';
+  $('#lMonTab').innerHTML = '<thead><tr><th>Jahr</th><th>Monatsmittel Januar</th></tr></thead><tbody>' + LJ.map((j, i) => `<tr><td>${j}</td><td>${fmt(y[i], 2)} °C</td></tr>`).join('') + '</tbody>';
   if (gm) mc($('#lcMonVermutung'), 'x', {f: 'Was glaubst du: Wird der Januar von 1800 bis 1805 wärmer oder kälter?', o: ['wärmer', 'kälter', 'bleibt gleich'], r: gm.m > 0.05 ? 0 : gm.m < -0.05 ? 1 : 2, e: 'Die Trendlinie zeigt es. Aber Vorsicht: 6 Jahre sind viel zu kurz für eine Aussage über das Klima – dafür braucht man mindestens 30 Jahre.', h: 'Schau dir die Tabelle an oder zeichne den Trend ein – und versuche es noch einmal.'});
   const x = LJ.filter(j => lern.mon.has(j)), yy = x.map(j => y[j - 1800]);
-  const tr = [linie(x, yy, 'Januar-Mittel', F.ink, {mode: 'markers', marker: {size: 12, color: F.ink}, hovertemplate: '%{y:.2f} °C<extra></extra>'})];
+  const tr = [linie(x, yy, 'Monatsmittel Januar', F.ink, {mode: 'markers', marker: {size: 12, color: F.ink}, hovertemplate: '%{y:.2f} °C<extra></extra>'})];
   if (lern.monTrend && x.length >= 2) { const g = linreg(x, yy); if (g) tr.push(linie(x, x.map(v => g.m * v + g.b), 'Trend', F.lin, {line: {color: F.lin, width: 3}, hoverinfo: 'skip'})); }
-  plot('lchMon', tr, {showlegend: false, hovermode: 'closest', xaxis: {range: [1799.5, 1805.5], dtick: 1}, yaxis: {title: {text: 'Temperatur (°C)'}, range: [-6, 5]}});
+  plot('lchMon', tr, {showlegend: false, hovermode: 'closest', xaxis: {range: [1799.5, 1805.5], dtick: 1}, yaxis: {title: {text: 'Monatsmittel Januar (°C)'}, range: [-6, 5]}});
 }
 $('#lMonKn').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'lMonTrend') { lern.monTrend = !lern.monTrend; b.setAttribute('aria-pressed', lern.monTrend); } else toggleKnopf(lern.mon, +b.dataset.j, b); lMonate(); });
 const SCH_TITEL = ['1 · Jahresmittel 1801–1830', '2 · In 5-Jahres-Zeitscheiben', '3 · Jede Zeitscheibe als Boxplot', '4 · Nur noch die Boxplots'];
