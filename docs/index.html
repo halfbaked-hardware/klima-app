@@ -328,10 +328,8 @@ select{min-height:44px;padding:6px 10px;border-radius:4px;border:2px solid var(-
       <div id="regenInhalt">
         <div class="held" id="hRegen"></div>
         <div class="chart" id="chRegen"></div>
-        <h3 style="font-size:18px;margin-top:16px">Niederschlag in den einzelnen Monaten</h3>
-        <div class="chart" id="chRegenMonat" style="height:340px"></div>
       </div>
-      <div class="fragen hidden" data-fragen="regen"><h4>Forscherfrage</h4><p class="ff">Hat sich die jährliche Niederschlagssumme verändert? Wie unterscheiden sich Sommer- und Wintermonate?</p></div>
+      <div class="fragen hidden" data-fragen="regen"><h4>Forscherfrage</h4><p class="ff">Hat sich die jährliche Niederschlagssumme verändert? Wie stark schwankt sie von Jahr zu Jahr?</p></div>
     </div>
 
     <div data-p="vergleich" class="hidden">
@@ -964,8 +962,6 @@ function aRegen() {
   const ref = refMittel(st, 'rr'), l10 = letzte(r, 10), d = ok(ref) && ok(l10.mw) ? (l10.mw - ref) / ref * 100 : null;
   held('hRegen', vz(d, 0) + ' %', `Mittlere Jahressumme: ${fmt(ref, 0)} mm im Referenzzeitraum ${refText()}, ${fmt(l10.mw, 0)} mm in den letzten 10 Jahren.`);
   plot('chRegen', [{x: r.x, y: r.y, type: 'bar', name: 'Jahressumme', marker: {color: F.wasser, opacity: 0.65}, hovertemplate: '%{y:.0f} mm'}, linie(r.x, glatt(r.y), 'Trend (gleitender Mittelwert, 5 Jahre)', F.ink, {line: {color: F.ink, width: 3}, hovertemplate: '%{y:.0f} mm'})], {bargap: 0.1, yaxis: {title: {text: 'Niederschlag (mm)'}, rangemode: 'tozero'}});
-  const nb = Math.max(S.von, S.bis - 29);
-  plot('chRegenMonat', [{x: MK, y: gang(st, 'rr', S.refVon, S.refBis), type: 'bar', name: `Referenzzeitraum ${refText()}`, marker: {color: F.ref, opacity: 0.6}, hovertemplate: '%{y:.0f} mm'}, {x: MK, y: gang(st, 'rr', nb, S.bis), type: 'bar', name: `Letzte 30 Jahre (${nb}–${S.bis})`, marker: {color: F.wasser}, hovertemplate: '%{y:.0f} mm'}], {barmode: 'group', xaxis: {title: {text: ''}, type: 'category'}, yaxis: {title: {text: 'Niederschlag (mm)'}, rangemode: 'tozero'}});
 }
 async function aVergleich() {
   const modus = S.vglModus; $$('#segVgl button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === modus));
