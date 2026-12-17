@@ -202,6 +202,7 @@ nav.haupt a.aus{opacity:.4;pointer-events:none}
 .lg-ant{width:2px;height:14px;background:var(--ink)}
 .lg-pkt{width:6px;height:6px;border-radius:50%;background:var(--ink);opacity:.55}
 .beispiel{margin:16px 0 4px;font-size:17px}
+.loesung .denk{margin:8px 0 4px}
 .loesung{margin:12px 0 0;border-top:1px solid var(--line);padding-top:8px}
 .loesung summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:6px;color:var(--warn)}
 .loesung .held{margin:6px 0 0}.loesung .held b{font-size:32px}
@@ -254,7 +255,7 @@ select{min-height:44px;padding:6px 10px;border-radius:4px;border:2px solid var(-
 </style>
 <section id="v-analysen" data-view class="hidden">
   <div class="wrap">
-    <div class="kopf"><p class="ueber" id="anaUeber"></p><h2 id="anaTitel">Wird es wärmer?</h2><div id="anaBanner"></div></div>
+    <div class="kopf"><p class="ueber" id="anaUeber"></p><h2 id="anaTitel">Wie hat sich das Klima verändert?</h2><div id="anaBanner"></div></div>
     <nav class="stepper" id="stepper" aria-label="Analyseschritte"></nav>
 
     <details class="zeitraum" id="zeitraum" open>
@@ -277,6 +278,7 @@ select{min-height:44px;padding:6px 10px;border-radius:4px;border:2px solid var(-
             <input type="range" id="rRefVon" aria-label="Referenzzeitraum von"><input type="range" id="rRefBis" aria-label="Referenzzeitraum bis">
             <div class="skala"></div>
           </div>
+          <p class="hint hidden" id="refHinweis" style="margin:0"></p>
         </div>
       </div>
     </details>
@@ -292,7 +294,7 @@ select{min-height:44px;padding:6px 10px;border-radius:4px;border:2px solid var(-
         <button class="wahl" data-t="tPerz" aria-pressed="false">Perzentile</button>
       </div>
       <p class="hint">Graue Linie: {jm}Jahresmittel. Dunkle Linie: {trend}Trend als gleitender Mittelwert über 5 Jahre. Gestrichelte Linie: {ref}Referenzwert.</p>
-      <div class="fragen hidden" data-fragen="trend"><h4>Forscherfrage</h4><p class="ff">Liegen die letzten Jahre über oder unter dem Referenzwert? Ab wann steigt der Trend deutlich an?</p></div>
+      <div class="fragen hidden" data-fragen="trend"><h4>Forscherfrage</h4><p class="ff">Liegen die letzten Jahre über oder unter dem Referenzwert? Ab wann steigt der Trend deutlich an?</p><p class="ff">Fehlen in der Messreihe Jahre? Was kann sich an einer Messstation im Lauf der Zeit verändern, und wie beeinflusst das den Vergleich zwischen früher und heute?</p></div>
     </div>
 
     <div data-p="anomalie" class="hidden">
@@ -698,7 +700,7 @@ function guete(m) {
 function zeigeInfo(m) {
   const [g, gc] = guete(m);
   $('#stinfo').innerHTML = `<h3 style="margin-bottom:4px">${esc(m.name)}</h3><span class="guete" style="color:${gc}">${esc(g)}</span>
-    <dl><dt>Bundesland</dt><dd>${esc(m.land)}</dd><dt>Höhe</dt><dd>${esc(m.h)} m über dem Meer</dd><dt>Messungen</dt><dd>${esc(m.von)} bis ${esc(m.bis)}</dd><dt>Vollständige Jahre</dt><dd>${esc(m.nT)}</dd></dl>
+    <dl><dt>Bundesland</dt><dd>${esc(m.land)}</dd><dt>Höhe</dt><dd>${esc(m.h)} m über dem Meer</dd><dt>Messungen</dt><dd>${esc(m.von)} bis ${esc(m.bis)}</dd><dt>Vollständige Jahre</dt><dd>${esc(m.nT)}</dd></dl>${m.nT > 0 && +m.bis - +m.von + 1 - m.nT >= 3 ? `<p class="hint" style="margin:0 0 10px">In ${+m.bis - +m.von + 1 - m.nT} Jahren zwischen ${esc(m.von)} und ${esc(m.bis)} fehlen Messwerte oder sind unvollständig. Diese Jahre erscheinen in den Diagrammen als Lücke.</p>` : ''}
     <a class="btn" href="#daten">Los geht's: Klimareihe ansehen →</a>`;
 }
 async function waehle(id, opt = {}) {
@@ -842,13 +844,33 @@ const FICON = '<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="1
 const BUCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z M4 21.5V4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 7h8M8 11h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const HILFE_ZU = {trend: 'trend', anomalie: 'anomalie', stripes: 'stripes', monate: 'monate', schwelle: 'schwelle', scheiben: 'scheiben'};
 // Knöpfe „Fragen“ (optional) und „Erklärung“ in jedem Schritt
+const DENK = {
+  trend: 'Mögliche Veränderungen an einer Station: Verlegung an einen anderen Ort, neue Messgeräte, veränderte Umgebung (z. B. Bebauung). Solche Änderungen können Sprünge in der Messreihe verursachen, die nichts mit dem Klima zu tun haben.',
+  stripes: 'In den letzten Jahrzehnten überwiegen meist sowohl bei der Station als auch für Deutschland rote Streifen. Unterschiede in einzelnen Jahren entstehen durch regionale Wetterlagen.',
+  schwelle: 'Mögliche Folgen: Hitzebelastung für Menschen, Trockenstress für Pflanzen, eine längere Vegetationsperiode bei weniger Frosttagen.',
+  regen: 'Beim Niederschlag sind die Schwankungen von Jahr zu Jahr oft größer als eine langfristige Veränderung.',
+  vergleich: 'Die Temperatur nimmt mit der Höhe ab, im Mittel um etwa 0,65 °C pro 100 m. Die Abweichungen vom Referenzzeitraum sind an verschiedenen Stationen dagegen oft ähnlich groß.',
+  scheiben: 'Verschieben sich Median und Box von Zeitscheibe zu Zeitscheibe nach oben, ist die Erwärmung deutlich. Kurze Zeitscheiben zeigen mehr Schwankung, lange glätten stärker.'
+};
+const DENKAUFGABE = {
+  trend: {f: 'Der Referenzzeitraum wird auf spätere Jahre verschoben (z. B. 1991–2020). Was ändert sich?', o: ['Die Jahresmittel ändern sich', 'Der Referenzwert steigt, die Differenz zu den letzten Jahren wird kleiner', 'Nichts, der Referenzwert bleibt gleich'], r: 1, e: 'Die Messwerte bleiben gleich, nur der Vergleichsmaßstab ändert sich. Deshalb muss immer angegeben werden, worauf sich eine Aussage bezieht.'},
+  anomalie: {f: 'Ein einzelnes Jahr hat eine negative Temperaturanomalie. Widerlegt das eine langfristige Erwärmung?', o: ['Ja, denn es war kälter als der Referenzwert', 'Nein, einzelne Jahre schwanken; entscheidend ist die Entwicklung über Jahrzehnte', 'Nur, wenn es das kälteste Jahr der Messreihe war'], r: 1, e: 'Klima beschreibt das Wetter über lange Zeiträume. Ein einzelnes Jahr sagt darüber wenig aus.'},
+  stripes: {f: 'Station A zeigt in den letzten Jahren dunkelrote, Station B hellrote Streifen. Was kannst du daraus schließen?', o: ['Station A ist wärmer als Station B', 'Die Jahresmittel von Station A weichen stärker von ihrem Referenzwert ab', 'Station B hat weniger Messwerte'], r: 1, e: 'Warming Stripes zeigen Abweichungen vom Referenzwert, keine absoluten Temperaturen.'},
+  monate: {f: 'Die lineare Trendlinie steigt für den Januar stärker als für den Juli. Was folgt daraus?', o: ['Der Januar ist inzwischen wärmer als der Juli', 'Die Januar-Monatsmittel haben sich im Mittel stärker erhöht als die Juli-Monatsmittel', 'Im Juli gab es keine Erwärmung'], r: 1, e: 'Die Steigung beschreibt die Veränderung, nicht die Höhe der Temperatur.'},
+  schwelle: {f: 'Die Jahresmitteltemperatur steigt nur um etwa 1–2 °C. Warum kann sich die Anzahl heißer Tage trotzdem verdoppeln?', o: ['Weil heiße Tage inzwischen anders gemessen werden', 'Weil schon eine kleine Verschiebung aller Temperaturen viele Tage über die Schwelle von 30 °C hebt', 'Weil sich nur die Tagesminima verändern'], r: 1, e: 'Viele Tage liegen knapp unter 30 °C. Verschiebt sich die gesamte Verteilung etwas nach oben, überschreiten viele von ihnen die Schwelle.'},
+  regen: {f: 'Die jährliche Niederschlagssumme schwankt stark. Wann kann man von einer Veränderung sprechen?', o: ['Wenn ein einzelnes Jahr besonders trocken war', 'Wenn sich der Mittelwert über mehrere Jahrzehnte deutlich stärker ändert, als die Werte von Jahr zu Jahr schwanken', 'Beim Niederschlag gibt es keine Veränderungen'], r: 1, e: 'Je größer die natürliche Schwankung, desto länger muss man beobachten, um eine Veränderung sicher zu erkennen.'},
+  vergleich: {f: 'Station A liegt 800 m höher als Station B, beide zeigen eine ähnliche Abweichung vom Referenzzeitraum. Was folgt daraus?', o: ['Station A hat sich stärker erwärmt, weil sie höher liegt', 'Station A ist kälter, hat sich aber ähnlich stark erwärmt wie Station B', 'Die Höhe hat keinen Einfluss auf die Temperatur'], r: 1, e: 'Die absolute Temperatur hängt von der Höhe ab, die Veränderung gegenüber dem Referenzzeitraum kann trotzdem ähnlich sein.'},
+  scheiben: {f: 'Die Boxen zweier Zeitscheiben überlappen kaum. Was bedeutet das?', o: ['Beide Zeitscheiben haben denselben Median', 'Die Jahresmittel der einen Zeitscheibe liegen überwiegend höher; der Unterschied ist größer als die Schwankung von Jahr zu Jahr', 'Die spätere Zeitscheibe enthält mehr Jahre'], r: 1, e: 'Überlappen die mittleren 50 % kaum, ist der Unterschied zwischen den Zeitscheiben deutlich.'}
+};
 $$('[data-knoepfe]').forEach(k => {
   const t = k.dataset.knoepfe, fr = $(`[data-fragen="${t}"]`);
   if (fr) {
     const panel = k.closest('[data-p]'), hd = panel && panel.querySelector('.held');
     if (hd) { const det = document.createElement('details'); det.className = 'loesung'; det.innerHTML = '<summary>Auflösung anzeigen</summary>'; det.appendChild(hd); fr.appendChild(det); }
     const kopf = k.closest('.paneelkopf'); if (kopf) kopf.after(fr);
+    if (DENK[t]) { let det = fr.querySelector('.loesung'); if (!det) { det = document.createElement('details'); det.className = 'loesung'; det.innerHTML = '<summary>Auflösung anzeigen</summary>'; fr.appendChild(det); } const d = document.createElement('p'); d.className = 'denk'; d.textContent = DENK[t]; det.appendChild(d); }
     const chk = document.createElement('div'); chk.className = 'check'; chk.id = 'ac-' + t; chk.style.marginTop = '12px'; fr.appendChild(chk);
+    if (DENKAUFGABE[t]) { const d2 = document.createElement('div'); d2.className = 'check'; d2.style.marginTop = '16px'; fr.appendChild(d2); mc(d2, 'x', DENKAUFGABE[t]); }
     const b = document.createElement('button'); b.className = 'fbtn'; b.setAttribute('aria-expanded', 'false'); b.innerHTML = FICON + '<span>Fragen</span>';
     b.addEventListener('click', () => { const auf = fr.classList.toggle('hidden') === false; b.setAttribute('aria-expanded', auf); if (auf) { analyseCheck(t); fr.scrollIntoView({behavior: 'smooth', block: 'nearest'}); } });
     k.appendChild(b);
@@ -888,7 +910,13 @@ function dualZeigen(id, a, b) {
   const sk = d.querySelector('.skala');
   if (sk.dataset.k !== min + '-' + max) { sk.dataset.k = min + '-' + max; const st = [5, 10, 20, 25, 50, 100].find(x => x >= span / 5) || 100, w = []; for (let j = Math.ceil(min / st) * st; j <= max; j += st) w.push(j); sk.innerHTML = w.map(j => `<span style="left:${(j - min) / span * 100}%">${j}</span>`).join(''); }
 }
-function ausgaben() { dualZeigen('dualZeit', S.von, S.bis); dualZeigen('dualRef', S.refVon, S.refBis); $('#zrText').textContent = S.tab === 'scheiben' ? `Daten ${S.von}–${S.bis}` : `Daten ${S.von}–${S.bis} · Referenz ${refText()}`; $('#oScheibe').textContent = S.scheibe + ' Jahre'; }
+function refHinweis() {
+  const h = $('#refHinweis'); if (!h || !S.st) return;
+  const std = S.refVon === 1961 && S.refBis === 1990, fehlt = reihe(S.st, 'tm', 1961, 1990).y.filter(ok).length < 25;
+  h.classList.toggle('hidden', std);
+  h.textContent = std ? '' : (fehlt ? `Für diese Station liegen die Jahre 1961–1990 nicht vollständig vor, deshalb wird ${refText()} verwendet. ` : '') + 'Für Aussagen über den Klimawandel wird meist die Klimanormalperiode 1961–1990 verwendet.';
+}
+function ausgaben() { refHinweis(); dualZeigen('dualZeit', S.von, S.bis); dualZeigen('dualRef', S.refVon, S.refBis); $('#zrText').textContent = S.tab === 'scheiben' ? `Daten ${S.von}–${S.bis}` : `Daten ${S.von}–${S.bis} · Referenz ${refText()}`; $('#oScheibe').textContent = S.scheibe + ' Jahre'; }
 let rafA = 0; const neuZeichnen = () => { cancelAnimationFrame(rafA); rafA = requestAnimationFrame(zeichneAnalyse); };
 [['#rVon', 'von'], ['#rBis', 'bis'], ['#rRefVon', 'refVon'], ['#rRefBis', 'refBis']].forEach(([s, k]) => $(s).addEventListener('input', e => {
   let v = +e.target.value;
@@ -906,7 +934,7 @@ let rafA = 0; const neuZeichnen = () => { cancelAnimationFrame(rafA); rafA = req
 function zeichneAnalyse() {
   const m = S.meta[S.sid]; if (!m) return;
   $('#anaUeber').textContent = `Schritt 3 · Analysen · Station ${m.name} (${m.land})`;
-  $('#anaTitel').textContent = `Wird es in ${m.name.replace(/\s*\(seit 1779\)/, '')} wärmer?`;
+  $('#anaTitel').textContent = `Wie hat sich das Klima in ${m.name.replace(/\s*\(seit 1779\)/, '')} verändert?`;
   $('#anaBanner').innerHTML = banner(m);
   $('#zeitraum .ref').classList.toggle('hidden', S.tab === 'scheiben'); ausgaben();
   const i = idx(S.tab);
@@ -1196,7 +1224,7 @@ const GLOSSAR = {
   jahresmittel: ['Jahresmittel', 'Mittelwert aller Tagesmitteltemperaturen eines Jahres.'],
   trend: ['Trend', 'Langfristige Entwicklung einer Größe, unabhängig von kurzfristigen Schwankungen. In der App wird der Trend als gleitender Mittelwert über 5 Jahre dargestellt: Für jedes Jahr wird der Mittelwert aus diesem Jahr und den je zwei Jahren davor und danach gebildet.'],
   referenzwert: ['Referenzwert', 'Mittelwert über den Referenzzeitraum; Vergleichsgröße für die einzelnen Jahre.'],
-  referenzzeitraum: ['Referenzzeitraum', 'Langjähriger Vergleichszeitraum, meist 30 Jahre. Üblich ist die Klimanormalperiode 1961–1990.']
+  referenzzeitraum: ['Referenzzeitraum', 'Langjähriger Vergleichszeitraum, meist 30 Jahre. Für Aussagen über den Klimawandel wird meist die Klimanormalperiode 1961–1990 verwendet.']
 };
 const gl = document.createElement('div'); gl.id = 'glossar'; gl.hidden = true; gl.setAttribute('role', 'dialog'); document.body.appendChild(gl);
 let glVon = null; const glZu = () => { gl.hidden = true; glVon = null; };
