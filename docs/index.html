@@ -913,8 +913,12 @@ function dualZeigen(id, a, b) {
 function refHinweis() {
   const h = $('#refHinweis'); if (!h || !S.st) return;
   const std = S.refVon === 1961 && S.refBis === 1990, fehlt = reihe(S.st, 'tm', 1961, 1990).y.filter(ok).length < 25;
-  h.classList.toggle('hidden', std);
-  h.textContent = std ? '' : (fehlt ? `Für diese Station liegen die Jahre 1961–1990 nicht vollständig vor, deshalb wird ${refText()} verwendet. ` : '') + 'Für Aussagen über den Klimawandel wird meist die Klimanormalperiode 1961–1990 verwendet.';
+  const [sv, sb] = standardRef(S.st), voreingestellt = S.refVon === sv && S.refBis === sb, kurz = S.refBis - S.refVon + 1 < 30;
+  const t = [];
+  if (!std && voreingestellt && fehlt) t.push(`Für diese Station liegen die Jahre 1961–1990 nicht vollständig vor, deshalb ist ${refText()} voreingestellt.`);
+  if (!std) t.push(`Für Aussagen über den Klimawandel wird meist die Klimanormalperiode 1961–1990 verwendet${fehlt && !voreingestellt ? ', die für diese Station aber nicht vollständig vorliegt' : ''}.`);
+  if (kurz) t.push('Ein Referenzzeitraum sollte mindestens 30 Jahre umfassen.');
+  h.classList.toggle('hidden', !t.length); h.textContent = t.join(' ');
 }
 function ausgaben() { refHinweis(); dualZeigen('dualZeit', S.von, S.bis); dualZeigen('dualRef', S.refVon, S.refBis); $('#zrText').textContent = S.tab === 'scheiben' ? `Daten ${S.von}–${S.bis}` : `Daten ${S.von}–${S.bis} · Referenz ${refText()}`; $('#oScheibe').textContent = S.scheibe + ' Jahre'; }
 let rafA = 0; const neuZeichnen = () => { cancelAnimationFrame(rafA); rafA = requestAnimationFrame(zeichneAnalyse); };
