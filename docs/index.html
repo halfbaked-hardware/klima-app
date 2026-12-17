@@ -187,6 +187,9 @@ nav.haupt a.aus{opacity:.4;pointer-events:none}
 .held b{font-size:44px;line-height:1.05}
 .held span{color:var(--muted);max-width:60ch}
 .toggles{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.loesung{margin:12px 0 0;border-top:1px solid var(--line);padding-top:8px}
+.loesung summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:6px;color:var(--warn)}
+.loesung .held{margin:6px 0 0}.loesung .held b{font-size:32px}
 .fragen{border:2px solid var(--frage);border-radius:6px;padding:14px 16px;margin:14px 0;background:var(--bg)}
 .fragen h4{margin:0 0 4px;font-size:15px;color:var(--warn)}
 .fragen .ff{font-weight:700;margin:0 0 8px}
@@ -821,6 +824,8 @@ const HILFE_ZU = {trend: 'trend', anomalie: 'anomalie', stripes: 'stripes', mona
 $$('[data-knoepfe]').forEach(k => {
   const t = k.dataset.knoepfe, fr = $(`[data-fragen="${t}"]`);
   if (fr) {
+    const panel = k.closest('[data-p]'), hd = panel && panel.querySelector('.held');
+    if (hd) { const det = document.createElement('details'); det.className = 'loesung'; det.innerHTML = '<summary>Auflösung anzeigen</summary>'; det.appendChild(hd); fr.appendChild(det); }
     const chk = document.createElement('div'); chk.className = 'check'; chk.id = 'ac-' + t; chk.style.marginTop = '12px'; fr.appendChild(chk);
     const b = document.createElement('button'); b.className = 'fbtn'; b.setAttribute('aria-expanded', 'false'); b.innerHTML = FICON + '<span>Fragen</span>';
     b.addEventListener('click', () => { const auf = fr.classList.toggle('hidden') === false; b.setAttribute('aria-expanded', auf); if (auf) { analyseCheck(t); fr.scrollIntoView({behavior: 'smooth', block: 'nearest'}); } });
