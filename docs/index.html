@@ -122,7 +122,7 @@ nav.haupt a.aus{opacity:.4;pointer-events:none}
     <div id="karte" aria-label="Karte der Wetterstationen"></div>
     <div class="willkommen">
       <h1>Herzlich willkommen!</h1>
-      <p>Hier kannst du die Klimadaten des Deutschen Wetterdienstes für deinen Ort untersuchen. Gib einen Ort ein – die App sucht die nächste Wetterstation mit langer Messreihe.</p>
+      <p>In dieser App kannst du Klimadaten des Deutschen Wetterdienstes (DWD) analysieren. Gib einen Ort oder eine Postleitzahl ein – die App zeigt die nächstgelegenen Messstationen mit langer Messreihe.</p>
       <div class="suche">
         <label for="sucheInput">Ort, Postleitzahl oder Station</label>
         <input id="sucheInput" type="search" placeholder="z. B. Ettlingen oder 76131" autocomplete="off">
@@ -149,10 +149,10 @@ nav.haupt a.aus{opacity:.4;pointer-events:none}
   <div class="wrap">
     <div class="kopf"><p class="ueber" id="datenUeber"></p><h2 id="datenTitel">Die Klimareihe</h2><div id="datenBanner"></div></div>
     <div class="schirm" data-schirm="0">
-      <p>An dieser Station wird jeden Tag gemessen: der <b>Mittelwert der Temperatur (T<sub>mittel</sub>)</b>, die <b>höchste (T<sub>max</sub>)</b> und die <b>niedrigste Temperatur (T<sub>min</sub>)</b> und der <b>Niederschlag</b>. Tabelle 1 zeigt die ersten Messwerte.</p>
+      <p>Die Klimareihe enthält für jeden Tag den <b>Tagesmittelwert der Lufttemperatur (T<sub>mittel</sub>)</b> sowie das <b>Tagesmaximum (T<sub>max</sub>)</b> und das <b>Tagesminimum (T<sub>min</sub>)</b>. Außerdem wird die <b>Niederschlagshöhe</b> erfasst. Einen Ausschnitt der Klimareihe zeigt Tabelle 1.</p>
       <p class="hint" style="margin-bottom:4px">Tabelle 1 · Temperaturen in °C</p>
       <div style="overflow-x:auto"><table id="beispielTab"></table></div>
-      <p style="margin-top:16px">Aus einzelnen Zahlen kann man noch nichts über das Klima sagen. Im nächsten Schritt zeichnen wir alle Messwerte in ein Diagramm.</p>
+      <p style="margin-top:16px">Durch das Betrachten einzelner Werte lässt sich noch keine Aussage über das Klima treffen. Im nächsten Schritt werden die Daten deshalb in einem Diagramm dargestellt.</p>
     </div>
     <div class="schirm hidden" data-schirm="1" style="max-width:none">
       <div class="seg" role="group" aria-label="Zeitauflösung" id="segAufl">
@@ -243,7 +243,7 @@ select{min-height:44px;padding:6px 10px;border-radius:4px;border:2px solid var(-
     <nav class="stepper" id="stepper" aria-label="Analyseschritte"></nav>
 
     <div data-p="trend">
-      <div class="paneelkopf"><div><h3>Der Trend der Jahresmittel</h3><p>Wie warm war jedes Jahr – und wohin entwickelt sich die Temperatur?</p></div><div class="kopfknoepfe" data-knoepfe="trend"></div></div>
+      <div class="paneelkopf"><div><h3>Der Trend der Jahresmittel</h3><p>Jahresmitteltemperaturen mit Trend und Referenzwert.</p></div><div class="kopfknoepfe" data-knoepfe="trend"></div></div>
       <div class="held" id="hTrend"></div>
       <div class="chart" id="chTrend"></div>
       <div class="toggles">
@@ -252,35 +252,35 @@ select{min-height:44px;padding:6px 10px;border-radius:4px;border:2px solid var(-
         <button class="wahl" data-t="tLin" aria-pressed="false">Lineare Trendlinie</button>
         <button class="wahl" data-t="tPerz" aria-pressed="false">Perzentile<span class="profi">Profi</span></button>
       </div>
-      <p class="hint">Grau: die {jm}Jahresmittel. Dunkel: der {trend}Trend (Durchschnitt über 5 Jahre). Gestrichelt: der {ref}Referenzwert.</p>
-      <div class="fragen hidden" data-fragen="trend"><h4>Forscherfrage</h4><p class="ff">Liegen die letzten Jahre über oder unter dem Referenzwert? Seit wann ungefähr steigt die Kurve deutlich an?</p></div>
+      <p class="hint">Graue Linie: {jm}Jahresmittel. Dunkle Linie: {trend}Trend als gleitender Mittelwert über 5 Jahre. Gestrichelte Linie: {ref}Referenzwert.</p>
+      <div class="fragen hidden" data-fragen="trend"><h4>Forscherfrage</h4><p class="ff">Liegen die letzten Jahre über oder unter dem Referenzwert? Ab wann steigt der Trend deutlich an?</p></div>
     </div>
 
     <div data-p="anomalie" class="hidden">
-      <div class="paneelkopf"><div><h3>Die Temperaturanomalie</h3><p>Wie stark weicht jedes Jahr vom Referenzwert ab? Rot = wärmer, blau = kälter.</p></div><div class="kopfknoepfe" data-knoepfe="anomalie"></div></div>
+      <div class="paneelkopf"><div><h3>Die Temperaturanomalie</h3><p>Abweichung der Jahresmitteltemperatur vom Referenzwert. Positive Anomalien sind rot, negative blau dargestellt.</p></div><div class="kopfknoepfe" data-knoepfe="anomalie"></div></div>
       <div class="held" id="hAnom"></div>
       <div class="chart" id="chAnom"></div>
-      <div class="fragen hidden" data-fragen="anomalie"><h4>Forscherfrage</h4><p class="ff">Zähle: Wie viele der letzten 20 Jahre sind rot? Wie war das 100 Jahre früher (falls deine Station so weit zurückreicht)?</p></div>
+      <div class="fragen hidden" data-fragen="anomalie"><h4>Forscherfrage</h4><p class="ff">Wie viele der letzten 20 Jahre weisen eine positive Anomalie auf? Wie sieht es im gleichen Zeitraum 100 Jahre früher aus (sofern die Messreihe so weit zurückreicht)?</p></div>
     </div>
 
     <div data-p="stripes" class="hidden">
-      <div class="paneelkopf"><div><h3>Warming Stripes</h3><p>Jedes Jahr ist ein Streifen: blau kühler, rot wärmer als im Referenzzeitraum. Je dunkler, desto größer der Unterschied.</p></div><div class="kopfknoepfe" data-knoepfe="stripes"></div></div>
+      <div class="paneelkopf"><div><h3>Warming Stripes</h3><p>Farbliche Darstellung der Temperaturanomalie: Jeder Streifen steht für ein Jahr. Positive Anomalien sind rot, negative blau; je dunkler die Farbe, desto größer der Betrag der Anomalie.</p></div><div class="kopfknoepfe" data-knoepfe="stripes"></div></div>
       <svg class="streifen" id="anaStreifen" style="height:260px;border-radius:4px;margin-top:16px" role="img" aria-label="Warming Stripes der Station"></svg>
-      <div class="streifenlabel"><span id="stVon"></span><span id="stInfo">Tippe auf einen Streifen.</span><span id="stBis"></span></div>
-      <div class="fragen hidden" data-fragen="stripes"><h4>Forscherfrage</h4><p class="ff">Vergleiche die Streifen deiner Station mit dem Streifen für ganz Deutschland oben unter der Leiste. Was ist gleich, was ist anders?</p></div>
+      <div class="streifenlabel"><span id="stVon"></span><span id="stInfo">Für Details auf einen Streifen tippen.</span><span id="stBis"></span></div>
+      <div class="fragen hidden" data-fragen="stripes"><h4>Forscherfrage</h4><p class="ff">Vergleiche die Warming Stripes deiner Station mit denen für Deutschland (farbiger Streifen unter der Navigationsleiste). Welche Gemeinsamkeiten und Unterschiede erkennst du?</p></div>
     </div>
 
     <div data-p="monate" class="hidden">
-      <div class="paneelkopf"><div><h3>Werden alle Monate gleich stark wärmer?</h3><p>Das Monatsmittel jedes Monats – früher (Referenzzeitraum) und in den letzten 30 Jahren.</p></div><div class="kopfknoepfe" data-knoepfe="monate"></div></div>
+      <div class="paneelkopf"><div><h3>Monatliche Daten</h3><p>Mittlere Monatstemperaturen im Referenzzeitraum und in den letzten 30 Jahren des gewählten Zeitraums.</p></div><div class="kopfknoepfe" data-knoepfe="monate"></div></div>
       <div class="held" id="hMonat"></div>
       <div class="chart" id="chJahresgang"></div>
-      <div class="paneelkopf"><div><h3 style="font-size:18px">Ein Monat über alle Jahre</h3></div><label>Monat <select id="selMonat"></select></label></div>
+      <div class="paneelkopf"><div><h3 style="font-size:18px">Monatsmittel eines Monats mit linearer Trendlinie</h3></div><label>Monat <select id="selMonat"></select></label></div>
       <div class="chart" id="chMonat" style="height:340px"></div>
-      <div class="fragen hidden" data-fragen="monate"><h4>Forscherfrage</h4><p class="ff">In welchem Monat ist der Unterschied am größten? Wird eher der Sommer oder eher der Winter wärmer?</p></div>
+      <div class="fragen hidden" data-fragen="monate"><h4>Forscherfrage</h4><p class="ff">In welchem Monat ist die Differenz am größten? Erwärmen sich eher die Sommer- oder die Wintermonate?</p></div>
     </div>
 
     <div data-p="schwelle" class="hidden">
-      <div class="paneelkopf"><div><h3>Schwellentage</h3><p>Wie oft ist es richtig heiß oder kalt? Wähle aus, welche Tage gezählt werden.</p></div><div class="kopfknoepfe" data-knoepfe="schwelle"></div></div>
+      <div class="paneelkopf"><div><h3>Schwellentage</h3><p>Anzahl der Tage pro Jahr, an denen ein Schwellenwert der Temperatur über- bzw. unterschritten wird.</p></div><div class="kopfknoepfe" data-knoepfe="schwelle"></div></div>
       <div class="seg" role="group" aria-label="Art der Schwellentage" id="segSchwelle" style="margin-top:12px">
         <button data-s="heiss" aria-pressed="true">Heiße Tage (T<sub>max</sub> ≥ 30 °C)</button>
         <button data-s="sommer" aria-pressed="false">Sommertage (T<sub>max</sub> ≥ 25 °C)</button>
@@ -294,7 +294,7 @@ select{min-height:44px;padding:6px 10px;border-radius:4px;border:2px solid var(-
     </div>
 
     <div data-p="regen" class="hidden">
-      <div class="paneelkopf"><div><h3>Niederschlag</h3><p>Regnet es mehr oder weniger? 1 mm bedeutet 1 Liter Wasser pro Quadratmeter.</p></div><div class="kopfknoepfe" data-knoepfe="regen"></div></div>
+      <div class="paneelkopf"><div><h3>Niederschlag</h3><p>Jährliche Niederschlagssumme in Millimetern (1 mm entspricht 1 Liter pro Quadratmeter).</p></div><div class="kopfknoepfe" data-knoepfe="regen"></div></div>
       <div id="regenLeer" class="banner hidden">Für diese Station gibt es keine Niederschlagsdaten. Du kannst diesen Schritt überspringen oder eine andere Station wählen.</div>
       <div id="regenInhalt">
         <div class="held" id="hRegen"></div>
@@ -302,7 +302,7 @@ select{min-height:44px;padding:6px 10px;border-radius:4px;border:2px solid var(-
         <h3 style="font-size:18px;margin-top:16px">Niederschlag in den einzelnen Monaten</h3>
         <div class="chart" id="chRegenMonat" style="height:340px"></div>
       </div>
-      <div class="fragen hidden" data-fragen="regen"><h4>Forscherfrage</h4><p class="ff">Hat sich die Jahressumme stark verändert? Und wie sieht es aus, wenn du Sommer- und Wintermonate vergleichst?</p></div>
+      <div class="fragen hidden" data-fragen="regen"><h4>Forscherfrage</h4><p class="ff">Hat sich die jährliche Niederschlagssumme verändert? Wie unterscheiden sich Sommer- und Wintermonate?</p></div>
     </div>
 
     <div data-p="vergleich" class="hidden">
@@ -316,7 +316,7 @@ select{min-height:44px;padding:6px 10px;border-radius:4px;border:2px solid var(-
       <div class="toggles">
         <button class="wahl" data-v="vDE" aria-pressed="true">Deutschland-Mittel</button>
         <button class="wahl" data-v="vLand" aria-pressed="false">Mittel im Bundesland</button>
-        <button class="wahl" data-v="vGlatt" aria-pressed="true">Trend (Durchschnitt über 5 Jahre)</button>
+        <button class="wahl" data-v="vGlatt" aria-pressed="true">Trend (gleitender Mittelwert, 5 Jahre)</button>
       </div>
       <div class="seg" role="group" aria-label="Darstellung" id="segVgl" style="margin-top:10px">
         <button data-m="abs" aria-pressed="true">Temperatur</button>
@@ -324,11 +324,11 @@ select{min-height:44px;padding:6px 10px;border-radius:4px;border:2px solid var(-
       </div>
       <div class="chart" id="chVgl" style="height:440px"></div>
       <p class="hint" id="vglHinweis"></p>
-      <div class="fragen hidden" data-fragen="vergleich"><h4>Forscherfrage</h4><p class="ff">Warum ist es auf einem Berg kälter als in der Stadt? Steigt die Temperatur trotzdem überall ähnlich stark an? Tipp: Schau dir die Abweichung an.</p></div>
+      <div class="fragen hidden" data-fragen="vergleich"><h4>Forscherfrage</h4><p class="ff">Warum ist es auf einem Berg kälter als im Flachland? Ist der Temperaturanstieg trotzdem an allen Stationen ähnlich? Tipp: Vergleiche die Abweichungen vom Referenzzeitraum.</p></div>
     </div>
 
     <div data-p="scheiben" class="hidden">
-      <div class="paneelkopf"><div><h3>Zeitscheiben <span class="profi">Profi</span></h3><p>Die Jahresmittel werden in Abschnitte geteilt. Jeder Boxplot zeigt, wie die Jahre einer Zeitscheibe verteilt sind.</p></div><div class="kopfknoepfe" data-knoepfe="scheiben"></div></div>
+      <div class="paneelkopf"><div><h3>Zeitscheiben <span class="profi">Profi</span></h3><p>Der Zeitraum wird in Intervalle gleicher Länge aufgeteilt. Jeder Boxplot zeigt die Verteilung der Jahresmittel innerhalb einer Zeitscheibe.</p></div><div class="kopfknoepfe" data-knoepfe="scheiben"></div></div>
       <div class="chart" id="chScheiben" style="height:440px;margin-top:10px"></div>
       <div style="max-width:520px">
         <label for="rScheibe" style="display:flex;justify-content:space-between;font-weight:700">Dauer einer Zeitscheibe <output id="oScheibe" style="font-weight:400"></output></label>
@@ -364,7 +364,7 @@ select{min-height:44px;padding:6px 10px;border-radius:4px;border:2px solid var(-
             <input type="range" id="rRefVon" aria-label="Referenzzeitraum von"><input type="range" id="rRefBis" aria-label="Referenzzeitraum bis">
             <div class="skala"></div>
           </div>
-          <p class="hint" style="margin:0">Mit diesem Zeitraum wird verglichen. Fachleute nehmen oft 1961–1990.</p>
+          <p class="hint" style="margin:0">Der Referenzwert ist der Mittelwert über diesen Zeitraum. Üblich ist die Klimanormalperiode 1961–1990.</p>
         </div>
       </div>
     </details>
@@ -408,7 +408,7 @@ body.mit-drawer main .wrap{margin-right:max(20px,calc(480px + 20px));margin-left
 </style>
 <section id="v-hilfe" data-view class="hidden">
   <div class="wrap">
-    <div class="kopf"><h2>Hilfe zu den Analyseverfahren</h2><p>Jedes Verfahren an einem kleinen Beispiel erklärt – mit der Karlsruher Klimareihe, in der seit 1779 die Temperatur gemessen wird. Diese Erklärungen kannst du in den Analysen auch direkt neben deinem Diagramm öffnen.</p></div>
+    <div class="kopf"><h2>Hilfe zu den Analyseverfahren</h2><p>Die Analyseverfahren werden hier an Beispielen aus der Karlsruher Klimareihe erklärt, einer der ältesten Messreihen Deutschlands (seit 1779). In den Analysen lassen sich die Erklärungen auch neben dem eigenen Diagramm öffnen.</p></div>
     <div class="lern-tabs" role="tablist" id="lernTabs">
       <button role="tab" data-l="trend">Trend &amp; Referenzwert</button>
       <button role="tab" data-l="anomalie">Temperaturanomalie</button>
@@ -428,12 +428,12 @@ body.mit-drawer main .wrap{margin-right:max(20px,calc(480px + 20px));margin-left
       </div>
       <div class="lern-grid">
         <div>
-          <div data-ut="0"><div class="merke"><b>Trend</b> nennt man die Richtung, in die sich Werte über lange Zeit entwickeln – z. B. ob es wärmer wird.</div>
-            <p>Die Jahresmittel von Karlsruhe (1800–1830) springen stark hin und her. Bildet man für jedes Jahr den Durchschnitt über 5 Jahre, wird die Linie ruhiger – sie zeigt den Trend.</p></div>
-          <div data-ut="1" class="hidden"><div class="merke">Der <b>Referenzwert</b> ist der Mittelwert über einen langen Zeitraum, den <b>Referenzzeitraum</b>. Mit ihm vergleicht man.</div>
-            <p>Hier ist der Referenzzeitraum 1800–1830. Der Referenzwert beträgt <b id="lRefWert"></b>. Jahre über der Linie waren wärmer als üblich.</p></div>
-          <div data-ut="2" class="hidden"><div class="merke"><b>Perzentile</b> teilen die der Größe nach sortierten Werte in 100 gleich große Teile.</div>
-            <p>Unter dem 1. Perzentil liegt 1 % der Werte, unter dem 99. Perzentil 99 %. Ein Jahr außerhalb der beiden Linien ist sehr ungewöhnlich.</p></div>
+          <div data-ut="0"><div class="merke">Ein <b>Trend</b> beschreibt die langfristige Entwicklung einer Größe, unabhängig von kurzfristigen Schwankungen.</div>
+            <p>Im Diagramm siehst du die Jahresmittel der Karlsruher Klimareihe von 1800 bis 1830. Durch einen gleitenden Mittelwert über 5 Jahre – den Mittelwert aus dem jeweiligen Jahr und den je zwei Jahren davor und danach – werden die Schwankungen geglättet und der Trend wird sichtbar. Drücke auf „Trend“.</p></div>
+          <div data-ut="1" class="hidden"><div class="merke">Der <b>Referenzwert</b> ist der Mittelwert über einen langen Zeitraum, den <b>Referenzzeitraum</b>. Er dient als Vergleichsgröße.</div>
+            <p>Damit Aussagen über den Trend getroffen werden können, wird ein Referenzwert benötigt. Hier ist es der Mittelwert der Jahre 1800 bis 1830: <b id="lRefWert"></b>. Drücke auf „Referenzwert“.</p></div>
+          <div data-ut="2" class="hidden"><div class="merke"><b>Perzentile</b> unterteilen die der Größe nach geordneten Daten in hundert gleich große Teile.</div>
+            <p>Unterhalb des 1. Perzentils liegt 1 % der Werte, unterhalb des 99. Perzentils 99 %. Zwischen beiden Linien liegen somit 98 % der Jahresmittel von 1800 bis 1830. Drücke auf „Perzentile“.</p></div>
         </div>
         <div>
           <div class="toggles" id="lTrendKn" style="margin:0 0 4px">
@@ -448,10 +448,10 @@ body.mit-drawer main .wrap{margin-right:max(20px,calc(480px + 20px));margin-left
     </div>
 
     <div data-lp="anomalie" class="hidden">
-      <div class="merke">Die <b>Temperaturanomalie</b> ist die Abweichung eines Jahres vom Referenzwert: <b>Anomalie = Jahresmittel − Referenzwert</b>. Positiv heißt wärmer, negativ kälter.</div>
+      <div class="merke">Eine <b>Temperaturanomalie</b> ist die Abweichung der Temperatur von einem langjährigen Mittelwert, dem Referenzwert: <b>Anomalie = Jahresmittel − Referenzwert</b>.</div>
       <div class="lern-grid">
         <div class="aufgabe">
-          <p>Probiere es aus: Der Referenzwert ist hier 10 °C. Wenn alle Werte stimmen, erscheint das Diagramm.</p>
+          <p>Vervollständige die Tabelle, indem du die Differenz zwischen Jahresmittel und Referenzwert (hier 10 °C) bestimmst. Wenn alle Werte stimmen, erscheint das Diagramm.</p>
           <table><thead><tr><th>Jahr</th><th>Mittel</th><th>Referenz</th><th>Anomalie</th></tr></thead><tbody id="lAnomTab"></tbody></table>
           <p class="hint">Übungszahlen, keine echten Messwerte.</p>
           <p id="lAnomFeedback" aria-live="polite"></p>
@@ -462,11 +462,11 @@ body.mit-drawer main .wrap{margin-right:max(20px,calc(480px + 20px));margin-left
     </div>
 
     <div data-lp="stripes" class="hidden">
-      <div class="merke"><b>Warming Stripes</b> zeigen die Temperaturanomalie jedes Jahres als farbigen Streifen: rot = wärmer, blau = kälter. Je dunkler, desto größer die Abweichung.</div>
+      <div class="merke"><b>Warming Stripes</b> stellen die Temperaturanomalie farblich dar: Positiven Anomalien wird Rot, negativen Blau zugeordnet. Je größer der Betrag der Anomalie, desto dunkler die Farbe.</div>
       <div class="lern-grid">
         <div><div style="overflow-x:auto"><table id="lStripesTab"></table></div><p class="hint">Referenzwert: Mittel 1800–1830.</p></div>
         <div>
-          <p><b>Färbe selbst:</b> Tippe auf einen Streifen, um ihn rot oder blau zu machen.</p>
+          <p>Färbe die Streifen anhand der Anomalien in der Tabelle selbst ein. Ein Tippen wechselt zwischen Rot und Blau.</p>
           <svg class="streifen" id="lStreifen" style="height:180px;border-radius:4px" role="img" aria-label="Streifen zum Einfärben, 1800 bis 1805"></svg>
           <div class="streifenlabel" id="lStreifenJahre"></div>
           <p class="check-fb" id="lStreifenFb" aria-live="polite"></p>
@@ -476,11 +476,11 @@ body.mit-drawer main .wrap{margin-right:max(20px,calc(480px + 20px));margin-left
     </div>
 
     <div data-lp="monate" class="hidden">
-      <div class="merke">Das <b>Monatsmittel</b> ist der Durchschnitt aller Tage eines Monats. Die <b>lineare Trendlinie</b> ist die Gerade, die am besten zu allen Punkten passt.</div>
+      <div class="merke">Das <b>Monatsmittel</b> ist der Mittelwert aller Tagesmittel eines Monats. Die <b>lineare Trendlinie</b> ist die Ausgleichsgerade, die den Verlauf der Werte am besten annähert (lineare Regression).</div>
       <div class="lern-grid">
         <div>
           <div style="overflow-x:auto"><table id="lMonTab"></table></div>
-          <p>Tippe auf die Jahre, um sie einzuzeichnen, und dann auf „Trend“.</p>
+          <p>Wähle Jahre aus, um ihre Januar-Mittel im Diagramm anzuzeigen, und blende anschließend den Trend ein.</p>
         </div>
         <div>
           <div class="toggles" id="lMonKn" style="margin:0 0 4px"></div>
@@ -491,13 +491,13 @@ body.mit-drawer main .wrap{margin-right:max(20px,calc(480px + 20px));margin-left
     </div>
 
     <div data-lp="schwelle" class="hidden">
-      <div class="merke"><b>Schwellentage</b> sind Tage, an denen die Temperatur eine Grenze über- oder unterschreitet. An einem <b>heißen Tag</b> erreicht die Höchsttemperatur (T<sub>max</sub>) mindestens 30 °C.</div>
+      <div class="merke">Als <b>Schwellentage</b> werden Tage bezeichnet, an denen die Temperatur bestimmte Werte über- oder unterschreitet. Ein <b>heißer Tag</b> ist ein Tag mit einem Tagesmaximum (T<sub>max</sub>) von mindestens 30 °C.</div>
       <div class="lern-grid">
-        <div><div style="overflow-x:auto"><table id="lSchwTab"></table></div><p>Für jedes Jahr zählt man die heißen Tage. Tippe auf die Jahre, um sie einzuzeichnen.</p></div>
+        <div><div style="overflow-x:auto"><table id="lSchwTab"></table></div><p>Die Anzahl der heißen Tage wird für jedes Jahr gezählt. Wähle Jahre aus, um sie im Diagramm anzuzeigen.</p></div>
         <div><div class="toggles" id="lSchwKn" style="margin:0 0 4px"></div><div class="chart" id="lchSchw" style="height:300px"></div></div>
       </div>
       <details class="teste"><summary>Selbst zählen (freiwillig)</summary><div>
-        <p>Höchsttemperaturen von 10 Sommertagen (Übungszahlen):</p>
+        <p>Tagesmaxima (T<sub>max</sub>) von 10 Tagen (Übungszahlen):</p>
         <div class="chips" id="lZaehlChips"></div>
         <div class="eingabe">
           <label>Heiße Tage (≥ 30 °C): <input id="lZHeiss" inputmode="numeric"></label>
@@ -508,7 +508,7 @@ body.mit-drawer main .wrap{margin-right:max(20px,calc(480px + 20px));margin-left
     </div>
 
     <div data-lp="scheiben" class="hidden">
-      <div class="merke">Eine <b>Zeitscheibe</b> ist ein Abschnitt aus mehreren Jahren. Ein <b>Boxplot</b> zeigt, wie die Werte darin verteilt sind: Der Kasten umfasst die mittlere Hälfte, der Strich ist der Median.</div>
+      <div class="merke">Bei <b>Zeitscheiben</b> wird nicht der gesamte Zeitraum betrachtet, sondern der Zeitraum in kleinere Intervalle aufgeteilt, z. B. 1801–1805, 1806–1810. Ein <b>Boxplot</b> zeigt die Verteilung der Werte einer Zeitscheibe: Die Box umfasst die mittleren 50 % der Werte, der Strich in der Box ist der Median.</div>
       <div class="schritte-unten" style="border:0;margin:0;padding:0 0 6px">
         <button class="btn rand" id="lSchZurueck">← Zurück</button><b id="lSchTitel" style="text-align:center"></b><button class="btn" id="lSchWeiter">Weiter →</button>
       </div>
@@ -582,7 +582,7 @@ function streifen(svg, jahre, anom, info) {
   const lim = Math.max(1.2, ...anom.filter(ok).map(Math.abs));
   svg.setAttribute('viewBox', `0 0 ${n} 1`); svg.setAttribute('preserveAspectRatio', 'none');
   svg.innerHTML = jahre.map((j, i) => `<rect x="${i}" y="0" width="1.04" height="1" fill="${ok(anom[i]) ? skala(anom[i] / lim) : '#9aa5b1'}" data-i="${i}"><title>${j}: ${ok(anom[i]) ? vz(anom[i]) + ' °C' : 'keine Daten'}</title></rect>`).join('');
-  if (info) { const zeig = e => { const r = e.target.closest('rect'); if (!r) return; const i = +r.dataset.i; info.textContent = `${jahre[i]}: ${ok(anom[i]) ? vz(anom[i]) + ' °C gegenüber dem Referenzzeitraum' : 'keine vollständigen Daten'}`; }; svg.onmousemove = zeig; svg.onclick = zeig; }
+  if (info) { const zeig = e => { const r = e.target.closest('rect'); if (!r) return; const i = +r.dataset.i; info.textContent = `${jahre[i]}: ${ok(anom[i]) ? 'Anomalie ' + vz(anom[i]) + ' °C' : 'keine vollständigen Daten'}`; }; svg.onmousemove = zeig; svg.onclick = zeig; }
 }
 
 // Diagramme
@@ -795,11 +795,11 @@ async function zeichneDaten() {
   $$('#segAufl button').forEach(x => x.setAttribute('aria-pressed', x.dataset.a === S.aufl));
   const st = S.st, hin = $('#auflHinweis');
   if (S.aufl === 'jahr') {
-    hin.textContent = 'Jeder Punkt ist der Mittelwert eines ganzen Jahres. Jahre mit Lücken in den Messungen fehlen.';
+    hin.textContent = 'Jahresmittel der Lufttemperatur. Jahre mit unvollständigen Messungen werden nicht dargestellt.';
     const r = reihe(st, 'tm', -1e9, 1e9);
     plot('chDaten', [linie(r.x, r.y, 'Jahresmittel', F.ink, {mode: 'lines+markers', marker: {size: 4}, hovertemplate: '%{y:.1f} °C<extra></extra>'})], {showlegend: false, yaxis: {title: {text: 'Temperatur (°C)'}}});
   } else if (S.aufl === 'monat') {
-    hin.textContent = 'Jeder Punkt ist der Mittelwert eines Monats – man sieht den Wechsel von Sommer und Winter. Ziehe einen Bereich auf, um hineinzuzoomen.';
+    hin.textContent = 'Monatsmittel der Lufttemperatur; deutlich erkennbar ist der Jahresgang. Zum Vergrößern einen Bereich aufziehen.';
     const x = st.monat.tm.map((_, i) => `${st.y0 + Math.floor(i / 12)}-${String(i % 12 + 1).padStart(2, '0')}-15`);
     plot('chDaten', [linie(x, st.monat.tm, 'Monatsmittel', F.ink, {line: {color: F.ink, width: 1}, hovertemplate: '%{x|%m/%Y}: %{y:.1f} °C<extra></extra>'})], {showlegend: false, dragmode: 'zoom', xaxis: {type: 'date', tickformat: '%Y'}, yaxis: {title: {text: 'Temperatur (°C)'}}});
   } else {
@@ -810,7 +810,7 @@ async function zeichneDaten() {
       if (!d) { hin.textContent = 'Für diese Station gibt es keine Tageswerte der Temperatur.'; Plotly.purge('chDaten'); return; }
       const t0 = new Date(d.start + 'T12:00:00Z').getTime();
       const x = d.tm.map((_, i) => new Date(t0 + i * 864e5).toISOString().slice(0, 10));
-      hin.textContent = `${d.tm.filter(ok).length.toLocaleString('de-DE')} Tageswerte! Ziehe einen Bereich auf, um hineinzuzoomen. Doppelklick zoomt zurück.`;
+      hin.textContent = `Tagesmittel der Lufttemperatur (${d.tm.filter(ok).length.toLocaleString('de-DE')} Werte). Zum Vergrößern einen Bereich aufziehen, Doppelklick setzt zurück.`;
       plot('chDaten', [linie(x, d.tm, 'Tagesmittel', F.ink, {line: {color: F.ink, width: 0.6}, hovertemplate: '%{x|%d.%m.%Y}: %{y:.1f} °C<extra></extra>'})], {showlegend: false, dragmode: 'zoom', xaxis: {type: 'date', tickformat: '%Y'}, yaxis: {title: {text: 'Temperatur (°C)'}}});
     } catch (e) { hin.textContent = 'Die Tageswerte konnten nicht geladen werden.'; }
   }
@@ -898,9 +898,9 @@ function zeichneAnalyse() {
 function aTrend() {
   const st = S.st, r = reihe(st, 'tm', S.von, S.bis), ref = refMittel(st, 'tm'), l10 = letzte(r, 10);
   const d = ok(ref) && ok(l10.mw) ? l10.mw - ref : null;
-  held('hTrend', vz(d) + ' °C', `So viel ${d >= 0 ? 'wärmer' : 'kälter'} waren die letzten 10 Jahre (${l10.von ?? '–'}–${l10.bis ?? '–'}, im Mittel ${fmt(l10.mw)} °C) als der Referenzzeitraum ${refText()} (${fmt(ref)} °C).`, d > 0 ? 'warmtxt' : 'coldtxt');
+  held('hTrend', vz(d) + ' °C', `Differenz zwischen dem Mittel der letzten 10 Jahre (${l10.von ?? '–'}–${l10.bis ?? '–'}: ${fmt(l10.mw)} °C) und dem Referenzwert ${refText()} (${fmt(ref)} °C).`, d > 0 ? 'warmtxt' : 'coldtxt');
   const tr = [linie(r.x, r.y, 'Jahresmittel', F.ref, {mode: 'lines+markers', marker: {size: 4}, line: {color: F.ref, width: 1}, opacity: 0.8, hovertemplate: '%{y:.1f} °C'})];
-  if (S.opt.tGlatt) tr.push(linie(r.x, glatt(r.y), 'Trend (5 Jahre)', F.ink, {line: {color: F.ink, width: 3.5}, hovertemplate: '%{y:.1f} °C'}));
+  if (S.opt.tGlatt) tr.push(linie(r.x, glatt(r.y), 'Trend (gleitender Mittelwert, 5 Jahre)', F.ink, {line: {color: F.ink, width: 3.5}, hovertemplate: '%{y:.1f} °C'}));
   if (S.opt.tRef && ok(ref)) tr.push(waagrecht(r.x[0], r.x[r.x.length - 1], ref, `Referenzwert ${refText()}`, F.ink, 'dash', 1.5));
   if (S.opt.tLin) { const g = linreg(r.x, r.y); if (g) tr.push(linie(r.x, r.x.map(x => g.m * x + g.b), `Lineare Trendlinie (${vz(g.m * 10, 2)} °C pro 10 Jahre)`, F.lin, {line: {color: F.lin, width: 2.5}, hoverinfo: 'skip'})); }
   if (S.opt.tPerz) { const ry = reihe(st, 'tm', S.refVon, S.refBis).y, p1 = quant(ry, .01), p99 = quant(ry, .99); if (ok(p1)) { tr.push(waagrecht(r.x[0], r.x[r.x.length - 1], p1, '1. Perzentil', F.muted, 'dot')); tr.push(waagrecht(r.x[0], r.x[r.x.length - 1], p99, '99. Perzentil', F.muted, 'dot')); } }
@@ -911,26 +911,26 @@ function aAnom() {
   if (!ok(ref)) { held('hAnom', '–', 'Im Referenzzeitraum gibt es keine vollständigen Jahre. Passe unten den Zeitraum an.'); Plotly.purge('chAnom'); return; }
   const a = r.y.map(v => ok(v) ? v - ref : null);
   const p = r.x.map((x, i) => [x, a[i]]).filter(q => ok(q[1])).slice(-20), warm = p.filter(q => q[1] > 0).length;
-  held('hAnom', `${warm} von ${p.length}`, `der letzten Jahre mit Daten waren wärmer als der Referenzwert (${fmt(ref)} °C, Mittel ${refText()}).`, 'warmtxt');
+  held('hAnom', `${warm} von ${p.length}`, `der letzten Jahre mit vollständigen Daten weisen eine positive Anomalie auf (Referenzwert ${fmt(ref)} °C, ${refText()}).`, 'warmtxt');
   plot('chAnom', [{x: r.x, y: a, type: 'bar', marker: {color: a.map(v => v > 0 ? F.warm : F.cold)}, customdata: a.map(v => vz(v, 2)), hovertemplate: '%{x}: %{customdata} °C<extra></extra>'}], {showlegend: false, hovermode: 'closest', bargap: 0.1, yaxis: {title: {text: 'Abweichung (°C)'}, zeroline: true, zerolinecolor: F.ink}});
 }
 function aStripes() {
   const st = S.st, r = reihe(st, 'tm', S.von, S.bis), ref = refMittel(st, 'tm');
   streifen($('#anaStreifen'), r.x, r.y.map(v => ok(v) && ok(ref) ? v - ref : null), $('#stInfo'));
-  $('#stVon').textContent = r.x[0] ?? ''; $('#stBis').textContent = r.x[r.x.length - 1] ?? ''; $('#stInfo').textContent = 'Tippe auf einen Streifen.';
+  $('#stVon').textContent = r.x[0] ?? ''; $('#stBis').textContent = r.x[r.x.length - 1] ?? ''; $('#stInfo').textContent = 'Für Details auf einen Streifen tippen.';
 }
 const SCHW = {heiss: ['heiße Tage', 'warm'], sommer: ['Sommertage', 'warm'], tropen: ['Tropennächte', 'warm'], frost: ['Frosttage', 'cold'], eis: ['Eistage', 'cold']};
 function aSchwelle() {
   $$('#segSchwelle button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === S.schw));
   const st = S.st, r = reihe(st, S.schw, S.von, S.bis), [name, fk] = SCHW[S.schw], ref = refMittel(st, S.schw), l10 = letzte(r, 10);
-  held('hSchwelle', `${fmt(ref, 0)} → ${fmt(l10.mw, 0)}`, `${name} pro Jahr: im Referenzzeitraum ${refText()} im Mittel ${fmt(ref, 1)}, in den letzten 10 Jahren ${fmt(l10.mw, 1)}.`, fk + 'txt');
-  plot('chSchwelle', [{x: r.x, y: r.y, type: 'bar', name: 'Anzahl pro Jahr', marker: {color: F[fk], opacity: 0.7}, hovertemplate: '%{y} Tage'}, linie(r.x, glatt(r.y), 'Trend (5 Jahre)', F.ink, {line: {color: F.ink, width: 3}, hovertemplate: '%{y:.1f}'})], {bargap: 0.1, yaxis: {title: {text: 'Anzahl der Tage'}, rangemode: 'tozero'}});
+  held('hSchwelle', `${fmt(ref, 0)} → ${fmt(l10.mw, 0)}`, `Mittlere Anzahl ${name} pro Jahr: ${fmt(ref, 1)} im Referenzzeitraum ${refText()}, ${fmt(l10.mw, 1)} in den letzten 10 Jahren.`, fk + 'txt');
+  plot('chSchwelle', [{x: r.x, y: r.y, type: 'bar', name: 'Anzahl pro Jahr', marker: {color: F[fk], opacity: 0.7}, hovertemplate: '%{y} Tage'}, linie(r.x, glatt(r.y), 'Trend (gleitender Mittelwert, 5 Jahre)', F.ink, {line: {color: F.ink, width: 3}, hovertemplate: '%{y:.1f}'})], {bargap: 0.1, yaxis: {title: {text: 'Anzahl der Tage'}, rangemode: 'tozero'}});
 }
 const gang = (st, key, a, b) => MK.map((_, m) => { const w = []; for (let j = a; j <= b; j++) w.push(monatswert(st, key, j, m)); return mean(w); });
 function aMonate() {
   const st = S.st, nb = Math.max(S.von, S.bis - 29), g1 = gang(st, 'tm', S.refVon, S.refBis), g2 = gang(st, 'tm', nb, S.bis);
   const diff = g1.map((v, i) => ok(v) && ok(g2[i]) ? g2[i] - v : null), mx = diff.reduce((a, v, i) => ok(v) && (a < 0 || v > diff[a]) ? i : a, -1);
-  if (mx >= 0) held('hMonat', `${MONATE[mx]}: ${vz(diff[mx])} °C`, `In diesem Monat ist der Unterschied zwischen den letzten 30 Jahren (${nb}–${S.bis}) und dem Referenzzeitraum am größten.`, diff[mx] > 0 ? 'warmtxt' : 'coldtxt'); else $('#hMonat').innerHTML = '';
+  if (mx >= 0) held('hMonat', `${MONATE[mx]}: ${vz(diff[mx])} °C`, `Größte Differenz der Monatsmittel zwischen den letzten 30 Jahren (${nb}–${S.bis}) und dem Referenzzeitraum ${refText()}.`, diff[mx] > 0 ? 'warmtxt' : 'coldtxt'); else $('#hMonat').innerHTML = '';
   plot('chJahresgang', [linie(MK, g1, `Referenzzeitraum ${refText()}`, F.ref, {mode: 'lines+markers', line: {color: F.ref, width: 3, dash: 'dash'}, hovertemplate: '%{y:.1f} °C'}), linie(MK, g2, `Letzte 30 Jahre (${nb}–${S.bis})`, F.ink, {mode: 'lines+markers', line: {color: F.ink, width: 3}, hovertemplate: '%{y:.1f} °C'})], {xaxis: {title: {text: ''}, type: 'category'}, yaxis: {title: {text: 'Temperatur (°C)'}}});
   $('#selMonat').value = S.monat;
   const x = [], y = []; for (let j = S.von; j <= S.bis; j++) { x.push(j); y.push(monatswert(st, 'tm', j, S.monat)); }
@@ -943,8 +943,8 @@ function aRegen() {
   $('#regenLeer').classList.toggle('hidden', hat); $('#regenInhalt').classList.toggle('hidden', !hat);
   if (!hat) return;
   const ref = refMittel(st, 'rr'), l10 = letzte(r, 10), d = ok(ref) && ok(l10.mw) ? (l10.mw - ref) / ref * 100 : null;
-  held('hRegen', vz(d, 0) + ' %', `Niederschlag pro Jahr: im Referenzzeitraum ${refText()} im Mittel ${fmt(ref, 0)} mm, in den letzten 10 Jahren ${fmt(l10.mw, 0)} mm.`);
-  plot('chRegen', [{x: r.x, y: r.y, type: 'bar', name: 'Jahressumme', marker: {color: F.wasser, opacity: 0.65}, hovertemplate: '%{y:.0f} mm'}, linie(r.x, glatt(r.y), 'Trend (5 Jahre)', F.ink, {line: {color: F.ink, width: 3}, hovertemplate: '%{y:.0f} mm'})], {bargap: 0.1, yaxis: {title: {text: 'Niederschlag (mm)'}, rangemode: 'tozero'}});
+  held('hRegen', vz(d, 0) + ' %', `Mittlere Jahressumme: ${fmt(ref, 0)} mm im Referenzzeitraum ${refText()}, ${fmt(l10.mw, 0)} mm in den letzten 10 Jahren.`);
+  plot('chRegen', [{x: r.x, y: r.y, type: 'bar', name: 'Jahressumme', marker: {color: F.wasser, opacity: 0.65}, hovertemplate: '%{y:.0f} mm'}, linie(r.x, glatt(r.y), 'Trend (gleitender Mittelwert, 5 Jahre)', F.ink, {line: {color: F.ink, width: 3}, hovertemplate: '%{y:.0f} mm'})], {bargap: 0.1, yaxis: {title: {text: 'Niederschlag (mm)'}, rangemode: 'tozero'}});
   const nb = Math.max(S.von, S.bis - 29);
   plot('chRegenMonat', [{x: MK, y: gang(st, 'rr', S.refVon, S.refBis), type: 'bar', name: `Referenzzeitraum ${refText()}`, marker: {color: F.ref, opacity: 0.6}, hovertemplate: '%{y:.0f} mm'}, {x: MK, y: gang(st, 'rr', nb, S.bis), type: 'bar', name: `Letzte 30 Jahre (${nb}–${S.bis})`, marker: {color: F.wasser}, hovertemplate: '%{y:.0f} mm'}], {barmode: 'group', xaxis: {title: {text: ''}, type: 'category'}, yaxis: {title: {text: 'Niederschlag (mm)'}, rangemode: 'tozero'}});
 }
@@ -979,16 +979,16 @@ function aFazit() {
   $('#fzVon').textContent = r.x[0] ?? ''; $('#fzBis').textContent = r.x[r.x.length - 1] ?? '';
   const l10 = letzte(r, 10), dT = ok(ref) && ok(l10.mw) ? l10.mw - ref : null;
   const karten = [];
-  karten.push({h: 'Temperatur', w: vz(dT) + ' °C', c: dT > 0 ? 'warmtxt' : 'coldtxt', t: `Die letzten 10 Jahre waren im Mittel ${fmt(Math.abs(dT))} °C ${dT >= 0 ? 'wärmer' : 'kälter'} als ${refText()}.`, z: 'trend'});
+  karten.push({h: 'Temperatur', w: vz(dT) + ' °C', c: dT > 0 ? 'warmtxt' : 'coldtxt', t: `Differenz zwischen dem Mittel der letzten 10 Jahre und dem Referenzwert ${refText()}.`, z: 'trend'});
   const top = r.x.map((j, i) => [j, r.y[i]]).filter(q => ok(q[1])).sort((a, b) => b[1] - a[1]).slice(0, 5);
-  if (top.length) karten.push({h: 'Die wärmsten Jahre', w: String(top[0][0]), c: 'warmtxt', t: `Die fünf wärmsten Jahre: ${top.map(q => q[0]).join(', ')}.`, z: 'anomalie'});
+  if (top.length) karten.push({h: 'Die wärmsten Jahre', w: String(top[0][0]), c: 'warmtxt', t: `Die fünf Jahre mit dem höchsten Jahresmittel: ${top.map(q => q[0]).join(', ')}.`, z: 'anomalie'});
   const s = (k, name) => { const rr = reihe(st, k, S.von, S.bis), a = refMittel(st, k), b = letzte(rr, 10).mw; return ok(a) && ok(b) ? {a, b, name} : null; };
   const h = s('heiss', 'heiße Tage'), f = s('frost', 'Frosttage');
-  if (h) karten.push({h: 'Heiße Tage pro Jahr', w: `${fmt(h.a, 0)} → ${fmt(h.b, 0)}`, c: 'warmtxt', t: `Früher (${refText()}) im Mittel ${fmt(h.a, 1)}, in den letzten 10 Jahren ${fmt(h.b, 1)} heiße Tage.`, z: 'schwelle', s: 'heiss'});
-  if (f) karten.push({h: 'Frosttage pro Jahr', w: `${fmt(f.a, 0)} → ${fmt(f.b, 0)}`, c: 'coldtxt', t: `Früher im Mittel ${fmt(f.a, 1)}, in den letzten 10 Jahren ${fmt(f.b, 1)} Frosttage.`, z: 'schwelle', s: 'frost'});
+  if (h) karten.push({h: 'Heiße Tage pro Jahr', w: `${fmt(h.a, 0)} → ${fmt(h.b, 0)}`, c: 'warmtxt', t: `Mittlere Anzahl pro Jahr: ${fmt(h.a, 1)} im Referenzzeitraum ${refText()}, ${fmt(h.b, 1)} in den letzten 10 Jahren.`, z: 'schwelle', s: 'heiss'});
+  if (f) karten.push({h: 'Frosttage pro Jahr', w: `${fmt(f.a, 0)} → ${fmt(f.b, 0)}`, c: 'coldtxt', t: `Mittlere Anzahl pro Jahr: ${fmt(f.a, 1)} im Referenzzeitraum, ${fmt(f.b, 1)} in den letzten 10 Jahren.`, z: 'schwelle', s: 'frost'});
   const rr = reihe(st, 'rr', S.von, S.bis), ra = refMittel(st, 'rr'), rb = letzte(rr, 10).mw;
-  if (ok(ra) && ok(rb)) karten.push({h: 'Niederschlag pro Jahr', w: vz((rb - ra) / ra * 100, 0) + ' %', c: '', t: `Früher im Mittel ${fmt(ra, 0)} mm, in den letzten 10 Jahren ${fmt(rb, 0)} mm.`, z: 'regen'});
-  if (DE) { const d = deReihe('Deutschland'), da = mean(d.y.filter((_, i) => d.x[i] >= S.refVon && d.x[i] <= S.refBis)), db = mean(d.y.slice(-10)); if (ok(da) && ok(db)) karten.push({h: 'Zum Vergleich: Deutschland', w: vz(db - da) + ' °C', c: db > da ? 'warmtxt' : 'coldtxt', t: `So viel wärmer waren die letzten 10 Jahre in ganz Deutschland als ${refText()}.`, z: 'vergleich'}); }
+  if (ok(ra) && ok(rb)) karten.push({h: 'Niederschlag pro Jahr', w: vz((rb - ra) / ra * 100, 0) + ' %', c: '', t: `Mittlere Jahressumme: ${fmt(ra, 0)} mm im Referenzzeitraum, ${fmt(rb, 0)} mm in den letzten 10 Jahren.`, z: 'regen'});
+  if (DE) { const d = deReihe('Deutschland'), da = mean(d.y.filter((_, i) => d.x[i] >= S.refVon && d.x[i] <= S.refBis)), db = mean(d.y.slice(-10)); if (ok(da) && ok(db)) karten.push({h: 'Zum Vergleich: Deutschland', w: vz(db - da) + ' °C', c: db > da ? 'warmtxt' : 'coldtxt', t: `Gebietsmittel Deutschland: Differenz zwischen dem Mittel der letzten 10 Jahre und ${refText()}.`, z: 'vergleich'}); }
   $('#blick').innerHTML = karten.map(k => `<div class="karte-b"><h4>${esc(k.h)}</h4><b class="${k.c}">${esc(k.w)}</b><p>${esc(k.t)}</p><button data-z="${k.z}" data-s="${k.s || ''}">Genauer ansehen →</button></div>`).join('');
 }
 $('#blick').addEventListener('click', e => { const b = e.target.closest('button[data-z]'); if (!b) return; if (b.dataset.s) S.schw = b.dataset.s; geheZu(b.dataset.z); });
@@ -1036,7 +1036,7 @@ function lTrend() {
   const r = reihe(KA, 'tm', 1800, 1830), ref = mean(r.y);
   $('#lRefWert').textContent = fmt(ref) + ' °C';
   const tr = [linie(r.x, r.y, 'Jahresmittel', F.ref, {mode: 'lines+markers', marker: {size: 5}, hovertemplate: '%{y:.1f} °C'})];
-  if (lern.trend.has('glatt')) tr.push(linie(r.x, glatt(r.y), 'Trend (5 Jahre)', F.ink, {line: {color: F.ink, width: 3.5}, hovertemplate: '%{y:.1f} °C'}));
+  if (lern.trend.has('glatt')) tr.push(linie(r.x, glatt(r.y), 'Trend (gleitender Mittelwert, 5 Jahre)', F.ink, {line: {color: F.ink, width: 3.5}, hovertemplate: '%{y:.1f} °C'}));
   if (lern.trend.has('ref')) tr.push(waagrecht(1800, 1830, ref, 'Referenzwert', F.ink, 'dash', 1.5));
   if (lern.trend.has('perz')) { tr.push(waagrecht(1800, 1830, quant(r.y, .01), '1. Perzentil', F.muted, 'dot')); tr.push(waagrecht(1800, 1830, quant(r.y, .99), '99. Perzentil', F.muted, 'dot')); }
   plot('lchTrend', tr, {yaxis: {title: {text: 'Temperatur (°C)'}, range: [7.5, 12.5]}});
@@ -1120,15 +1120,15 @@ function mc(el, key, q) {
     else { b.classList.add('falsch'); b.disabled = true; fb.className = 'check-fb nein'; fb.textContent = q.h || 'Nicht ganz – schau noch einmal genau hin.'; }
   };
 }
-mc($('#lcTrend1'), 'x', {f: 'Warum bildet man für den Trend den Durchschnitt über 5 Jahre?', o: ['Weil nur alle 5 Jahre gemessen wird', 'Damit die Linie ruhiger wird und man die Richtung erkennt', 'Damit die Temperaturen höher werden'], r: 1, e: 'Die Sprünge von Jahr zu Jahr werden ausgeglichen.'});
-mc($('#lcTrend2'), 'x', {f: 'Ein Jahr liegt über der Linie des Referenzwerts. Was bedeutet das?', o: ['Es war wärmer als im Durchschnitt des Referenzzeitraums', 'Es war das wärmste Jahr überhaupt', 'Es war kälter als üblich'], r: 0, e: 'Ob es das wärmste Jahr war, sieht man daran allein nicht.'});
-mc($('#lcAnom'), 'x', {f: 'Ein Jahr hat eine Anomalie von −1,5 °C. Was heißt das?', o: ['Das Jahresmittel war −1,5 °C', 'Das Jahr war 1,5 °C wärmer als der Referenzwert', 'Das Jahr war 1,5 °C kälter als der Referenzwert'], r: 2, e: 'Im Diagramm wäre der Balken blau.'});
+mc($('#lcTrend1'), 'x', {f: 'Wozu dient der gleitende Mittelwert über 5 Jahre?', o: ['Er ersetzt fehlende Messwerte', 'Er glättet kurzfristige Schwankungen, sodass der Trend sichtbar wird', 'Er erhöht die Messgenauigkeit'], r: 1, e: 'Die Schwankungen von Jahr zu Jahr werden geglättet, die langfristige Entwicklung wird erkennbar.'});
+mc($('#lcTrend2'), 'x', {f: 'Ein Jahresmittel liegt oberhalb der Linie des Referenzwerts. Was bedeutet das?', o: ['Es liegt über dem Mittelwert des Referenzzeitraums', 'Es ist das höchste Jahresmittel der Messreihe', 'Seine Anomalie ist negativ'], r: 0, e: 'Die Anomalie dieses Jahres ist positiv.'});
+mc($('#lcAnom'), 'x', {f: 'Ein Jahr hat eine Anomalie von −1,5 °C. Was heißt das?', o: ['Das Jahresmittel war −1,5 °C', 'Das Jahr war 1,5 °C wärmer als der Referenzwert', 'Das Jahr war 1,5 °C kälter als der Referenzwert'], r: 2, e: 'Negative Anomalien werden blau dargestellt.'});
 mc($('#lcSch'), 'x', {f: 'Was zeigt der Strich in der Mitte des Kastens?', o: ['Den höchsten Wert', 'Den Median', 'Die Anzahl der Jahre'], r: 1, e: 'Die Hälfte der Jahre liegt darunter, die andere darüber.'});
 const ZAEHL = [27.5, 31.2, 29.9, 30.0, 33.4, 24.1, 30.8, 28.6, 26.0, 31.5];
 $('#lZaehlChips').innerHTML = ZAEHL.map(v => `<span>${fmt(v)} °C</span>`).join('');
 const zaehlPruefen = () => {
   const soll = {lZHeiss: 5, lZSommer: 9}, fb = $('#lZaehlFb'); let alle = true; const t = [];
-  Object.entries(soll).forEach(([id, n]) => { const inp = $('#' + id), v = zahl(inp.value); inp.classList.remove('richtig', 'falsch'); if (v === null || Number.isNaN(v)) { alle = false; return; } if (v === n) inp.classList.add('richtig'); else { inp.classList.add('falsch'); alle = false; t.push(id === 'lZHeiss' ? 'Heiße Tage: Auch genau 30,0 °C zählt!' : 'Sommertage: Jeder heiße Tag ist auch ein Sommertag.'); } });
+  Object.entries(soll).forEach(([id, n]) => { const inp = $('#' + id), v = zahl(inp.value); inp.classList.remove('richtig', 'falsch'); if (v === null || Number.isNaN(v)) { alle = false; return; } if (v === n) inp.classList.add('richtig'); else { inp.classList.add('falsch'); alle = false; t.push(id === 'lZHeiss' ? 'Heiße Tage: Der Schwellenwert zählt mit (Tmax ≥ 30 °C), also auch 30,0 °C.' : 'Sommertage: Jeder heiße Tag ist auch ein Sommertag.'); } });
   fb.className = 'check-fb ' + (alle ? 'ok' : 'nein'); fb.textContent = alle ? 'Richtig! 5 heiße Tage und 9 Sommertage.' : t.join(' ');
 };
 ['#lZHeiss', '#lZSommer'].forEach(s => $(s).addEventListener('input', zaehlPruefen));
@@ -1142,7 +1142,7 @@ function analyseCheck(t) {
   const st = S.st, key = [S.sid, S.von, S.bis, S.refVon, S.refBis, S.schw].join('|'), el = $('#ac-' + t); if (!st || !el) return;
   let q = null;
   if (t === 'trend') { const j = jahrFrage(reihe(st, 'tm', S.von, S.bis), true); if (j) q = {f: 'Lies ab: In welchem Jahr war es im gewählten Zeitraum am wärmsten?', o: j.o, r: j.r, e: `${j.best[0]} war mit ${fmt(j.best[1])} °C das wärmste Jahr.`}; }
-  else if (t === 'anomalie') { const ref = refMittel(st, 'tm'), r = reihe(st, 'tm', S.von, S.bis), p = r.x.map((j, i) => [j, r.y[i]]).filter(x => ok(x[1])).slice(-10); if (ok(ref) && p.length === 10) { const n = p.filter(x => x[1] > ref).length, o = [...new Set([n, n - 3, n + 3, n <= 5 ? n + 6 : n - 6].filter(v => v >= 0 && v <= 10))].sort((a, b) => a - b); q = {f: `Zähle: Wie viele der letzten 10 Jahre (${p[0][0]}–${p[9][0]}) waren wärmer als der Referenzwert?`, o: o.map(String), r: o.indexOf(n), e: `${n} von 10 Balken sind rot.`}; } }
+  else if (t === 'anomalie') { const ref = refMittel(st, 'tm'), r = reihe(st, 'tm', S.von, S.bis), p = r.x.map((j, i) => [j, r.y[i]]).filter(x => ok(x[1])).slice(-10); if (ok(ref) && p.length === 10) { const n = p.filter(x => x[1] > ref).length, o = [...new Set([n, n - 3, n + 3, n <= 5 ? n + 6 : n - 6].filter(v => v >= 0 && v <= 10))].sort((a, b) => a - b); q = {f: `Zähle: Wie viele der letzten 10 Jahre (${p[0][0]}–${p[9][0]}) waren wärmer als der Referenzwert?`, o: o.map(String), r: o.indexOf(n), e: `${n} von 10 Jahren weisen eine positive Anomalie auf.`}; } }
   else if (t === 'schwelle') { const j = jahrFrage(reihe(st, S.schw, S.von, S.bis), true), name = SCHW[S.schw][0]; if (j && j.best[1] > 0) q = {f: `Lies ab: In welchem Jahr gab es die meisten ${name.replace('heiße', 'heißen')}?`, o: j.o, r: j.r, e: `${j.best[0]} gab es ${j.best[1]} ${name}.`}; }
   else if (t === 'monate') { const nb = Math.max(S.von, S.bis - 29), g1 = gang(st, 'tm', S.refVon, S.refBis), g2 = gang(st, 'tm', nb, S.bis), d = g1.map((v, i) => ok(v) && ok(g2[i]) ? g2[i] - v : null); if (d.every(ok)) { const ord = d.map((v, m) => [m, v]).sort((a, b) => b[1] - a[1]), o = [ord[0][0], ord[6][0], ord[11][0]].sort((a, b) => a - b); q = {f: 'Lies ab: In welchem Monat ist der Abstand zwischen den beiden Linien am größten?', o: o.map(m => MONATE[m]), r: o.indexOf(ord[0][0]), e: `Im ${MONATE[ord[0][0]]}: ${vz(ord[0][1])} °C.`}; } }
   else if (t === 'regen') { const j = jahrFrage(reihe(st, 'rr', S.von, S.bis), false); if (j) q = {f: 'Lies ab: Welches Jahr war im gewählten Zeitraum am trockensten?', o: j.o, r: j.r, e: `${j.best[0]} fielen nur ${fmt(j.best[1], 0)} mm.`}; }
@@ -1151,10 +1151,10 @@ function analyseCheck(t) {
 
 // ===================== Fachbegriffe (Glossar) =====================
 const GLOSSAR = {
-  jahresmittel: ['Jahresmittel', 'Der Durchschnitt aller Tagesmittel eines Jahres. Er sagt, wie warm ein Jahr insgesamt war.'],
-  trend: ['Trend', 'Die Richtung, in die sich Werte über lange Zeit entwickeln. In der App: der Durchschnitt aus jedem Jahr und je zwei Jahren davor und danach (Durchschnitt über 5 Jahre). So werden die Sprünge von Jahr zu Jahr ausgeglichen.'],
-  referenzwert: ['Referenzwert', 'Der Mittelwert über den Referenzzeitraum. Mit ihm vergleicht man die anderen Jahre.'],
-  referenzzeitraum: ['Referenzzeitraum', 'Ein längerer Zeitraum, meist 30 Jahre, der als Vergleich dient. Fachleute nehmen oft 1961–1990.']
+  jahresmittel: ['Jahresmittel', 'Mittelwert aller Tagesmitteltemperaturen eines Jahres.'],
+  trend: ['Trend', 'Langfristige Entwicklung einer Größe, unabhängig von kurzfristigen Schwankungen. In der App wird der Trend als gleitender Mittelwert über 5 Jahre dargestellt: Für jedes Jahr wird der Mittelwert aus diesem Jahr und den je zwei Jahren davor und danach gebildet.'],
+  referenzwert: ['Referenzwert', 'Mittelwert über den Referenzzeitraum; Vergleichsgröße für die einzelnen Jahre.'],
+  referenzzeitraum: ['Referenzzeitraum', 'Langjähriger Vergleichszeitraum, meist 30 Jahre. Üblich ist die Klimanormalperiode 1961–1990.']
 };
 const gl = document.createElement('div'); gl.id = 'glossar'; gl.hidden = true; gl.setAttribute('role', 'dialog'); document.body.appendChild(gl);
 let glVon = null; const glZu = () => { gl.hidden = true; glVon = null; };
@@ -1167,7 +1167,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') glZu(); });
 window.addEventListener('hashchange', glZu);
 
 // ===================== Design-Wechsel & Start =====================
-function heroStreifen() { if (!DE) return; const r = deReihe('Deutschland'), ref = mean(r.y.filter((_, i) => r.x[i] >= 1961 && r.x[i] <= 1990)); streifen($('#heroStreifen'), r.x, r.y.map(v => ok(v) ? v - ref : null)); $('#heroStreifen').insertAdjacentHTML('afterbegin', `<title>Warming Stripes Deutschland ${r.x[0]}–${r.x[r.x.length - 1]}: jeder Streifen ein Jahr, blau kühler, rot wärmer als 1961–1990</title>`); }
+function heroStreifen() { if (!DE) return; const r = deReihe('Deutschland'), ref = mean(r.y.filter((_, i) => r.x[i] >= 1961 && r.x[i] <= 1990)); streifen($('#heroStreifen'), r.x, r.y.map(v => ok(v) ? v - ref : null)); $('#heroStreifen').insertAdjacentHTML('afterbegin', `<title>Warming Stripes Deutschland ${r.x[0]}–${r.x[r.x.length - 1]}: Temperaturanomalie je Jahr gegenüber 1961–1990 (rot positiv, blau negativ)</title>`); }
 const neuFarben = () => { leseFarben(); if (karte) { karte.eachLayer(l => { if (l.feature) l.setStyle({color: KACHELN ? F.ink : F.muted, fillColor: l.feature.properties.k === 'DE' ? F.land : F.nachbar}); }); Object.values(S.meta).forEach(m => marker[m.id] && marker[m.id].setStyle(stil(m, m.id === S.sid))); } zeichne(aktuelleAnsicht()); heroStreifen(); };
 new MutationObserver(neuFarben).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', neuFarben);
