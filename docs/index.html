@@ -910,6 +910,8 @@ function dualZeigen(id, a, b) {
   const sk = d.querySelector('.skala');
   if (sk.dataset.k !== min + '-' + max) { sk.dataset.k = min + '-' + max; const st = [5, 10, 20, 25, 50, 100].find(x => x >= span / 5) || 100, w = []; for (let j = Math.ceil(min / st) * st; j <= max; j += st) w.push(j); sk.innerHTML = w.map(j => `<span style="left:${(j - min) / span * 100}%">${j}</span>`).join(''); }
 }
+// Referenzzeitraum nur anzeigen, wo er das Diagramm tatsächlich verändert
+const refRelevant = () => !(S.tab === 'scheiben' || S.tab === 'regen' || (S.tab === 'monate' && S.mAnsicht !== 'vergleich') || (S.tab === 'vergleich' && S.vglModus !== 'anom'));
 function refHinweis() {
   const h = $('#refHinweis'); if (!h || !S.st) return;
   const std = S.refVon === 1961 && S.refBis === 1990, fehlt = reihe(S.st, 'tm', 1961, 1990).y.filter(ok).length < 25;
@@ -920,7 +922,7 @@ function refHinweis() {
   if (kurz) t.push('Ein Referenzzeitraum sollte mindestens 30 Jahre umfassen.');
   h.classList.toggle('hidden', !t.length); h.textContent = t.join(' ');
 }
-function ausgaben() { refHinweis(); dualZeigen('dualZeit', S.von, S.bis); dualZeigen('dualRef', S.refVon, S.refBis); $('#zrText').textContent = S.tab === 'scheiben' ? `Daten ${S.von}–${S.bis}` : `Daten ${S.von}–${S.bis} · Referenz ${refText()}`; $('#oScheibe').textContent = S.scheibe + ' Jahre'; }
+function ausgaben() { refHinweis(); dualZeigen('dualZeit', S.von, S.bis); dualZeigen('dualRef', S.refVon, S.refBis); $('#zrText').textContent = !refRelevant() ? `Daten ${S.von}–${S.bis}` : `Daten ${S.von}–${S.bis} · Referenz ${refText()}`; $('#oScheibe').textContent = S.scheibe + ' Jahre'; }
 let rafA = 0; const neuZeichnen = () => { cancelAnimationFrame(rafA); rafA = requestAnimationFrame(zeichneAnalyse); };
 [['#rVon', 'von'], ['#rBis', 'bis'], ['#rRefVon', 'refVon'], ['#rRefBis', 'refBis']].forEach(([s, k]) => $(s).addEventListener('input', e => {
   let v = +e.target.value;
@@ -940,7 +942,7 @@ function zeichneAnalyse() {
   $('#anaUeber').textContent = `Schritt 3 · Analysen · Station ${m.name} (${m.land})`;
   $('#anaTitel').textContent = `Wie hat sich das Klima in ${m.name.replace(/\s*\(seit 1779\)/, '')} verändert?`;
   $('#anaBanner').innerHTML = banner(m);
-  $('#zeitraum .ref').classList.toggle('hidden', S.tab === 'scheiben'); ausgaben();
+  $('#zeitraum .ref').classList.toggle('hidden', !refRelevant()); ausgaben();
   const i = idx(S.tab);
   besuche('a:' + S.tab);
   $$('#stepper button').forEach(b => { b.classList.toggle('besucht', S.besucht.has('a:' + b.dataset.t)); if (b.dataset.t === S.tab) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
@@ -1011,8 +1013,8 @@ function aRegen() {
   const st = S.st, r = reihe(st, 'rr', S.von, S.bis), hat = r.y.some(ok);
   $('#regenLeer').classList.toggle('hidden', hat); $('#regenInhalt').classList.toggle('hidden', !hat);
   if (!hat) return;
-  const ref = refMittel(st, 'rr'), l10 = letzte(r, 10), d = ok(ref) && ok(l10.mw) ? (l10.mw - ref) / ref * 100 : null;
-  held('hRegen', vz(d, 0) + ' %', `Mittlere Jahressumme: ${fmt(ref, 0)} mm im Referenzzeitraum ${refText()}, ${fmt(l10.mw, 0)} mm in den letzten 10 Jahren.`);
+  const mw = mean(r.y), l10 = letzte(r, 10), d = ok(mw) && ok(l10.mw) ? (l10.mw - mw) / mw * 100 : null;
+  held('hRegen', vz(d, 0) + ' %', `Mittlere Jahressumme: ${fmt(mw, 0)} mm im gesamten Zeitraum ${S.von}–${S.bis}, ${fmt(l10.mw, 0)} mm in den letzten 10 Jahren.`);
   plot('chRegen', [{x: r.x, y: r.y, type: 'bar', name: 'Jahressumme', marker: {color: F.wasser, opacity: 0.65}, hovertemplate: '%{y:.0f} mm'}, linie(r.x, glatt(r.y), 'Trend (gleitender Mittelwert, 5 Jahre)', F.ink, {line: {color: F.ink, width: 3}, hovertemplate: '%{y:.0f} mm'})], {bargap: 0.1, yaxis: {title: {text: 'Niederschlag (mm)'}, rangemode: 'tozero'}});
 }
 async function aVergleich() {
@@ -1218,7 +1220,7 @@ function analyseCheck(t) {
   if (t === 'trend') { const j = jahrFrage(reihe(st, 'tm', S.von, S.bis), true); if (j) q = {f: 'Lies ab: In welchem Jahr war es im gewählten Zeitraum am wärmsten?', o: j.o, r: j.r, e: `${j.best[0]} war mit ${fmt(j.best[1])} °C das wärmste Jahr.`}; }
   else if (t === 'anomalie') { const ref = refMittel(st, 'tm'), r = reihe(st, 'tm', S.von, S.bis), p = r.x.map((j, i) => [j, r.y[i]]).filter(x => ok(x[1])).slice(-10); if (ok(ref) && p.length === 10) { const n = p.filter(x => x[1] > ref).length, o = [...new Set([n, n - 3, n + 3, n <= 5 ? n + 6 : n - 6].filter(v => v >= 0 && v <= 10))].sort((a, b) => a - b); q = {f: `Zähle: Wie viele der letzten 10 Jahre (${p[0][0]}–${p[9][0]}) waren wärmer als der Referenzwert?`, o: o.map(String), r: o.indexOf(n), e: `${n} von 10 Jahren weisen eine positive Temperaturanomalie auf.`}; } }
   else if (t === 'schwelle') { const j = jahrFrage(reihe(st, S.schw, S.von, S.bis), true), name = SCHW[S.schw][0]; if (j && j.best[1] > 0) q = {f: `Lies ab: In welchem Jahr gab es die meisten ${name.replace('heiße', 'heißen')}?`, o: j.o, r: j.r, e: `${j.best[0]} gab es ${j.best[1]} ${name}.`}; }
-  else if (t === 'monate') { const nb = Math.max(S.von, S.bis - 29), g1 = gang(st, 'tm', S.refVon, S.refBis), g2 = gang(st, 'tm', nb, S.bis), d = g1.map((v, i) => ok(v) && ok(g2[i]) ? g2[i] - v : null); if (d.every(ok)) { const ord = d.map((v, m) => [m, v]).sort((a, b) => b[1] - a[1]), o = [ord[0][0], ord[6][0], ord[11][0]].sort((a, b) => a - b); q = {f: 'Lies ab: In welchem Monat ist der Abstand zwischen den beiden Linien am größten?', o: o.map(m => MONATE[m]), r: o.indexOf(ord[0][0]), e: `Im ${MONATE[ord[0][0]]}: ${vz(ord[0][1])} °C.`}; } }
+  else if (t === 'monate') { const nb = Math.max(S.von, S.bis - 29), g1 = gang(st, 'tm', S.refVon, S.refBis), g2 = gang(st, 'tm', nb, S.bis), d = g1.map((v, i) => ok(v) && ok(g2[i]) ? g2[i] - v : null); if (d.every(ok)) { const ord = d.map((v, m) => [m, v]).sort((a, b) => b[1] - a[1]), o = [ord[0][0], ord[6][0], ord[11][0]].sort((a, b) => a - b); q = {f: 'Lies in der Ansicht „Alle Monate im Vergleich“ ab: In welchem Monat ist die Differenz am größten?', o: o.map(m => MONATE[m]), r: o.indexOf(ord[0][0]), e: `Im ${MONATE[ord[0][0]]}: ${vz(ord[0][1])} °C.`}; } }
   else if (t === 'regen') { const j = jahrFrage(reihe(st, 'rr', S.von, S.bis), false); if (j) q = {f: 'Lies ab: Welches Jahr war im gewählten Zeitraum am trockensten?', o: j.o, r: j.r, e: `${j.best[0]} fielen nur ${fmt(j.best[1], 0)} mm.`}; }
   mc(el, key, q);
 }
