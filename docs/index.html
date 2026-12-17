@@ -153,6 +153,7 @@ nav.haupt a.aus{opacity:.4;pointer-events:none}
       <p class="hint" style="margin-bottom:4px">Tabelle 1 · Temperaturen in °C</p>
       <div style="overflow-x:auto"><table id="beispielTab"></table></div>
       <p style="margin-top:16px">Durch das Betrachten einzelner Werte lässt sich noch keine Aussage über das Klima treffen. Im nächsten Schritt werden die Daten deshalb in einem Diagramm dargestellt.</p>
+      <div class="merke"><b>Wetter</b> ist der Zustand der Atmosphäre an einem bestimmten Ort zu einem bestimmten Zeitpunkt. <b>Klima</b> beschreibt die Statistik des Wetters über einen langen Zeitraum, in der Regel mindestens 30 Jahre. Ein einzelner heißer Sommer oder kalter Winter sagt daher noch nichts über eine Veränderung des Klimas aus.</div>
     </div>
     <div class="schirm hidden" data-schirm="1" style="max-width:none">
       <div class="seg" role="group" aria-label="Zeitauflösung" id="segAufl">
@@ -305,6 +306,7 @@ select{min-height:44px;padding:6px 10px;border-radius:4px;border:2px solid var(-
       <div class="paneelkopf"><div><h3>Warming Stripes</h3><p>Farbliche Darstellung der Temperaturanomalie: Jeder Streifen steht für ein Jahr. Positive Temperaturanomalien sind rot, negative blau; je dunkler die Farbe, desto größer der Betrag der Temperaturanomalie.</p></div><div class="kopfknoepfe" data-knoepfe="stripes"></div></div>
       <svg class="streifen" id="anaStreifen" style="height:260px;border-radius:4px;margin-top:16px" role="img" aria-label="Warming Stripes der Station"></svg>
       <div class="streifenlabel"><span id="stVon"></span><span id="stInfo">Für Details auf einen Streifen tippen.</span><span id="stBis"></span></div>
+      <p class="hint" style="margin:4px 0 0">Alle Warming Stripes der App verwenden dieselbe Farbskala: Dunkelblau steht für −2,5 °C oder weniger, Dunkelrot für +2,5 °C oder mehr. Nur so sind die Farben verschiedener Stationen und der Streifen für Deutschland vergleichbar.</p>
       <div class="fragen hidden" data-fragen="stripes"><h4>Forscherfrage</h4><p class="ff">Vergleiche die Warming Stripes deiner Station mit denen für Deutschland (farbiger Streifen unter der Navigationsleiste). Welche Gemeinsamkeiten und Unterschiede erkennst du?</p></div>
     </div>
 
@@ -595,9 +597,10 @@ const VF = () => [F.ink, '#e67e22', '#27ae60', '#8e44ad', '#a0522d'];
 const RDBU = ['#053061','#2166ac','#4393c3','#92c5de','#d1e5f0','#f7f7f7','#fddbc7','#f4a582','#d6604d','#b2182b','#67001f'];
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const skala = t => { t = Math.max(-1, Math.min(1, t)); const p = (t + 1) / 2 * 10, i = Math.min(9, Math.floor(p)), f = p - i; const a = hex(RDBU[i]), b = hex(RDBU[i + 1]); return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * f)).join(',')})`; };
+const SKALA_MAX = 2.5;
 function streifen(svg, jahre, anom, info) {
   const n = jahre.length; if (!n) { svg.innerHTML = ''; return; }
-  const lim = Math.max(1.2, ...anom.filter(ok).map(Math.abs));
+  const lim = SKALA_MAX; // gemeinsame Farbskala für alle Streifen, damit sie vergleichbar sind
   svg.setAttribute('viewBox', `0 0 ${n} 1`); svg.setAttribute('preserveAspectRatio', 'none');
   svg.innerHTML = jahre.map((j, i) => `<rect x="${i}" y="0" width="1.04" height="1" fill="${ok(anom[i]) ? skala(anom[i] / lim) : '#9aa5b1'}" data-i="${i}"><title>${j}: ${ok(anom[i]) ? vz(anom[i]) + ' °C' : 'keine Daten'}</title></rect>`).join('');
   if (info) { const zeig = e => { const r = e.target.closest('rect'); if (!r) return; const i = +r.dataset.i; info.textContent = `${jahre[i]}: ${ok(anom[i]) ? 'Temperaturanomalie ' + vz(anom[i]) + ' °C' : 'keine vollständigen Daten'}`; }; svg.onmousemove = zeig; svg.onclick = zeig; }
@@ -924,7 +927,7 @@ function aTrend() {
   const tr = [linie(r.x, r.y, 'Jahresmittel', F.ref, {mode: 'lines+markers', marker: {size: 4}, line: {color: F.ref, width: 1}, opacity: 0.8, hovertemplate: '%{y:.1f} °C'})];
   if (S.opt.tGlatt) tr.push(linie(r.x, glatt(r.y), 'Trend (gleitender Mittelwert, 5 Jahre)', F.ink, {line: {color: F.ink, width: 3.5}, hovertemplate: '%{y:.1f} °C'}));
   if (S.opt.tRef && ok(ref)) tr.push(waagrecht(r.x[0], r.x[r.x.length - 1], ref, `Referenzwert ${refText()}`, F.ink, 'dash', 1.5));
-  if (S.opt.tLin) { const g = linreg(r.x, r.y); if (g) tr.push(linie(r.x, r.x.map(x => g.m * x + g.b), `Lineare Trendlinie (${vz(g.m * 10, 2)} °C pro 10 Jahre)`, F.lin, {line: {color: F.lin, width: 2.5}, hoverinfo: 'skip'})); }
+  if (S.opt.tLin) { const g = linreg(r.x, r.y); if (g) tr.push(linie(r.x, r.x.map(x => g.m * x + g.b), `Lineare Trendlinie (${vz(g.m * 10, 1)} °C pro 10 Jahre)`, F.lin, {line: {color: F.lin, width: 2.5}, hoverinfo: 'skip'})); }
   if (S.opt.tPerz) { const ry = reihe(st, 'tm', S.refVon, S.refBis).y, p1 = quant(ry, .01), p99 = quant(ry, .99); if (ok(p1)) { tr.push(waagrecht(r.x[0], r.x[r.x.length - 1], p1, '1. Perzentil', F.muted, 'dot')); tr.push(waagrecht(r.x[0], r.x[r.x.length - 1], p99, '99. Perzentil', F.muted, 'dot')); } }
   plot('chTrend', tr, {yaxis: {title: {text: 'Temperatur (°C)'}}});
 }
@@ -934,7 +937,7 @@ function aAnom() {
   const a = r.y.map(v => ok(v) ? v - ref : null);
   const p = r.x.map((x, i) => [x, a[i]]).filter(q => ok(q[1])).slice(-20), warm = p.filter(q => q[1] > 0).length;
   held('hAnom', `${warm} von ${p.length}`, `der letzten Jahre mit vollständigen Daten weisen eine positive Temperaturanomalie auf (Referenzwert ${fmt(ref)} °C, ${refText()}).`, 'warmtxt');
-  plot('chAnom', [{x: r.x, y: a, type: 'bar', marker: {color: a.map(v => v > 0 ? F.warm : F.cold)}, customdata: a.map(v => vz(v, 2)), hovertemplate: '%{x}: %{customdata} °C<extra></extra>'}], {showlegend: false, hovermode: 'closest', bargap: 0.1, yaxis: {title: {text: 'Temperaturanomalie (°C)'}, zeroline: true, zerolinecolor: F.ink}});
+  plot('chAnom', [{x: r.x, y: a, type: 'bar', marker: {color: a.map(v => v > 0 ? F.warm : F.cold)}, customdata: a.map(v => vz(v, 1)), hovertemplate: '%{x}: %{customdata} °C<extra></extra>'}], {showlegend: false, hovermode: 'closest', bargap: 0.1, yaxis: {title: {text: 'Temperaturanomalie (°C)'}, zeroline: true, zerolinecolor: F.ink}});
 }
 function aStripes() {
   const st = S.st, r = reihe(st, 'tm', S.von, S.bis), ref = refMittel(st, 'tm');
@@ -961,13 +964,13 @@ function aMonate() {
   $('#lblMonat').classList.toggle('hidden', vgl);
   if (vgl) {
     $('#mHinweis').textContent = `Differenz der Monatsmittel: letzte 30 Jahre (${nb}–${S.bis}) minus Referenzzeitraum ${refText()}. Positive Differenzen rot, negative blau. Ein Tippen auf einen Balken zeigt diesen Monat einzeln.`;
-    plot('chMonat', [{x: MK, y: diff, type: 'bar', marker: {color: diff.map(v => v > 0 ? F.warm : F.cold)}, customdata: diff.map(v => ok(v) ? vz(v, 2) : '–'), hovertemplate: '%{x}: %{customdata} °C<extra></extra>'}], {showlegend: false, hovermode: 'closest', bargap: 0.25, xaxis: {title: {text: ''}, type: 'category'}, yaxis: {title: {text: 'Differenz (°C)'}, zeroline: true, zerolinecolor: F.ink}});
+    plot('chMonat', [{x: MK, y: diff, type: 'bar', marker: {color: diff.map(v => v > 0 ? F.warm : F.cold)}, customdata: diff.map(v => ok(v) ? vz(v, 1) : '–'), hovertemplate: '%{x}: %{customdata} °C<extra></extra>'}], {showlegend: false, hovermode: 'closest', bargap: 0.25, xaxis: {title: {text: ''}, type: 'category'}, yaxis: {title: {text: 'Differenz (°C)'}, zeroline: true, zerolinecolor: F.ink}});
   } else {
     $('#selMonat').value = S.monat;
     const x = [], y = []; for (let j = S.von; j <= S.bis; j++) { x.push(j); y.push(monatswert(st, 'tm', j, S.monat)); }
     const g = linreg(x, y), tr = [linie(x, y, MONATE[S.monat] + '-Mittel', F.ink, {mode: 'markers', marker: {color: F.ink, size: 6}, hovertemplate: '%{y:.1f} °C'})];
     if (g) tr.push(linie(x, x.map(v => g.m * v + g.b), 'Lineare Trendlinie', F.lin, {line: {color: F.lin, width: 3}, hoverinfo: 'skip'}));
-    $('#mHinweis').textContent = g ? `Jeder Punkt zeigt das Monatsmittel (${MONATE[S.monat]}) eines Jahres. Steigung der linearen Trendlinie: ${vz(g.m * 10, 2)}\u00a0°C pro 10 Jahre.` : '';
+    $('#mHinweis').textContent = g ? `Jeder Punkt zeigt das Monatsmittel (${MONATE[S.monat]}) eines Jahres. Steigung der linearen Trendlinie: ${vz(g.m * 10, 1)}\u00a0°C pro 10 Jahre.` : '';
     plot('chMonat', tr, {yaxis: {title: {text: 'Temperatur (°C)'}}});
   }
   if (el.on && !el.dataset.klick) { el.dataset.klick = 1; el.on('plotly_click', d => { if (S.mAnsicht !== 'vergleich' || !d.points.length) return; S.monat = d.points[0].pointIndex; S.mAnsicht = 'monat'; zeichneAnalyse(); }); }
