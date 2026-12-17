@@ -276,7 +276,7 @@ select{min-height:44px;padding:6px 10px;border-radius:4px;border:2px solid var(-
         <button class="wahl" data-t="tGlatt" aria-pressed="true">Trend</button>
         <button class="wahl" data-t="tRef" aria-pressed="true">Referenzwert</button>
         <button class="wahl" data-t="tLin" aria-pressed="false">Lineare Trendlinie</button>
-        <button class="wahl" data-t="tPerz" aria-pressed="false">Perzentile<span class="profi">Profi</span></button>
+        <button class="wahl" data-t="tPerz" aria-pressed="false">Perzentile</button>
       </div>
       <p class="hint">Graue Linie: {jm}Jahresmittel. Dunkle Linie: {trend}Trend als gleitender Mittelwert über 5 Jahre. Gestrichelte Linie: {ref}Referenzwert.</p>
       <div class="fragen hidden" data-fragen="trend"><h4>Forscherfrage</h4><p class="ff">Liegen die letzten Jahre über oder unter dem Referenzwert? Ab wann steigt der Trend deutlich an?</p></div>
@@ -355,7 +355,7 @@ select{min-height:44px;padding:6px 10px;border-radius:4px;border:2px solid var(-
     </div>
 
     <div data-p="scheiben" class="hidden">
-      <div class="paneelkopf"><div><h3>Zeitscheiben <span class="profi">Profi</span></h3><p>Der Zeitraum wird in Intervalle gleicher Länge aufgeteilt. Jeder Boxplot zeigt die Verteilung der Jahresmittel innerhalb einer Zeitscheibe.</p></div><div class="kopfknoepfe" data-knoepfe="scheiben"></div></div>
+      <div class="paneelkopf"><div><h3>Zeitscheiben </h3><p>Der Zeitraum wird in Intervalle gleicher Länge aufgeteilt. Jeder Boxplot zeigt die Verteilung der Jahresmittel innerhalb einer Zeitscheibe.</p></div><div class="kopfknoepfe" data-knoepfe="scheiben"></div></div>
       <div class="chart" id="chScheiben" style="height:440px;margin-top:10px"></div>
       <div style="max-width:520px">
         <label for="rScheibe" style="display:flex;justify-content:space-between;font-weight:700">Dauer einer Zeitscheibe <output id="oScheibe" style="font-weight:400"></output></label>
@@ -385,6 +385,7 @@ select{min-height:44px;padding:6px 10px;border-radius:4px;border:2px solid var(-
 .drawer .lern-grid,.drawer .lern-zwei{grid-template-columns:1fr;gap:10px}
 @media(max-width:900px){.lern-grid{grid-template-columns:1fr}}
 .lern-tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);margin:10px 0 12px}
+.lern-tabs button i{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--panel);font-size:12px;font-weight:700;margin-right:7px;color:var(--ink)}
 .lern-tabs button{flex:none;min-height:44px;padding:10px 15px;border:1px solid transparent;border-radius:4px 4px 0 0;margin-bottom:-1px;background:transparent;color:var(--akzent-text);font-size:15px}
 .lern-tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);border-color:var(--line) var(--line) var(--bg);font-weight:700}
 .unter{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
@@ -413,12 +414,6 @@ body.mit-drawer main .wrap{margin-right:max(20px,calc(480px + 20px));margin-left
   <div class="wrap">
     <div class="kopf"><h2>Hilfe zu den Analyseverfahren</h2><p>Die Analyseverfahren werden hier an Beispielen aus der Karlsruher Klimareihe erklärt, einer der ältesten Messreihen Deutschlands (seit 1779). In den Analysen lassen sich die Erklärungen auch neben dem eigenen Diagramm öffnen.</p></div>
     <div class="lern-tabs" role="tablist" id="lernTabs">
-      <button role="tab" data-l="trend">Trend &amp; Referenzwert</button>
-      <button role="tab" data-l="anomalie">Temperaturanomalie</button>
-      <button role="tab" data-l="stripes">Warming Stripes</button>
-      <button role="tab" data-l="monate">Monate</button>
-      <button role="tab" data-l="schwelle">Schwellentage</button>
-      <button role="tab" data-l="scheiben">Zeitscheiben<span class="profi">Profi</span></button>
     </div>
     <p class="hint" id="lernLade">Lade Beispieldaten …</p>
     <div id="lernHost">
@@ -632,7 +627,7 @@ const region = land => LANDREGION[land] || land;
 function deReihe(reg) { const a = DE.tm_jahr[reg]; if (!a) return null; return {x: a.map((_, i) => DE.y0 + i), y: a}; }
 
 // Fortschritt
-const SCHRITTE = [['trend', 'Trend'], ['anomalie', 'Anomalie'], ['stripes', 'Warming Stripes'], ['monate', 'Monate'], ['schwelle', 'Schwellentage'], ['regen', 'Niederschlag'], ['vergleich', 'Vergleichen'], ['scheiben', 'Zeitscheiben'], ['fazit', 'Auf einen Blick']];
+const SCHRITTE = [['trend', 'Trend'], ['anomalie', 'Anomalie'], ['stripes', 'Warming Stripes'], ['monate', 'Monate'], ['schwelle', 'Schwellentage'], ['scheiben', 'Zeitscheiben'], ['regen', 'Niederschlag'], ['vergleich', 'Vergleichen'], ['fazit', 'Auf einen Blick']];
 const GESAMT = 3 + SCHRITTE.length;
 function besuche(k) { S.besucht.add(k); const f = $('#fortschritt'); f.classList.toggle('hidden', !S.sid); f.querySelector('i').style.width = Math.min(100, S.besucht.size / GESAMT * 100) + '%'; f.title = `Dein Fortschritt: ${S.besucht.size} von ${GESAMT} Schritten angesehen`; }
 
@@ -837,7 +832,8 @@ $$('[data-knoepfe]').forEach(k => {
   }
   if (HILFE_ZU[t]) { const h = document.createElement('button'); h.className = 'btn hilfe'; h.innerHTML = BUCH + 'Erklärung'; h.addEventListener('click', () => oeffneDrawer(HILFE_ZU[t])); k.appendChild(h); }
 });
-$('#stepper').innerHTML = SCHRITTE.map(([k, n], i) => `<button data-t="${k}"><i>${i + 1}</i>${n}${k === 'scheiben' ? '<span class="profi">Profi</span>' : ''}</button>`).join('');
+$('#lernTabs').innerHTML = SCHRITTE.map(([k, n], i) => HILFE_ZU[k] ? `<button role="tab" data-l="${HILFE_ZU[k]}"><i>${i + 1}</i>${n}</button>` : '').join('');
+$('#stepper').innerHTML = SCHRITTE.map(([k, n], i) => `<button data-t="${k}"><i>${i + 1}</i>${n}</button>`).join('');
 $('#stepper').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; geheZu(b.dataset.t); });
 const idx = t => SCHRITTE.findIndex(s => s[0] === t);
 function geheZu(t) { S.tab = t; zeichneAnalyse(); const st = $('#stepper'); st.querySelector(`[data-t="${t}"]`).scrollIntoView({block: 'nearest', inline: 'center'}); window.scrollTo({top: 0}); }
