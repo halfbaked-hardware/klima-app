@@ -187,6 +187,8 @@ nav.haupt a.aus{opacity:.4;pointer-events:none}
 .held b{font-size:44px;line-height:1.05}
 .held span{color:var(--muted);max-width:60ch}
 .toggles{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.mleiste{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin:14px 0 4px}
+.mleiste .seg{margin:0}
 .loesung{margin:12px 0 0;border-top:1px solid var(--line);padding-top:8px}
 .loesung summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:6px;color:var(--warn)}
 .loesung .held{margin:6px 0 0}.loesung .held b{font-size:32px}
@@ -271,11 +273,14 @@ select{min-height:44px;padding:6px 10px;border-radius:4px;border:2px solid var(-
     </div>
 
     <div data-p="monate" class="hidden">
-      <div class="paneelkopf"><div><h3>Monatliche Daten</h3><p>Mittlere Monatstemperaturen im Referenzzeitraum und in den letzten 30 Jahren des gewählten Zeitraums.</p></div><div class="kopfknoepfe" data-knoepfe="monate"></div></div>
+      <div class="paneelkopf"><div><h3>Monatliche Daten</h3><p>Monatsmittel der Lufttemperatur für einzelne Monate oder im Vergleich aller Monate.</p></div><div class="kopfknoepfe" data-knoepfe="monate"></div></div>
       <div class="held" id="hMonat"></div>
-      <div class="chart" id="chJahresgang"></div>
-      <div class="paneelkopf"><div><h3 style="font-size:18px">Monatsmittel eines Monats mit linearer Trendlinie</h3></div><label>Monat <select id="selMonat"></select></label></div>
-      <div class="chart" id="chMonat" style="height:340px"></div>
+      <div class="mleiste">
+        <div class="seg" role="group" aria-label="Ansicht" id="segMonate"><button data-m="monat" aria-pressed="true">Ein Monat</button><button data-m="vergleich" aria-pressed="false">Alle Monate im Vergleich</button></div>
+        <label id="lblMonat">Monat <select id="selMonat"></select></label>
+      </div>
+      <div class="chart" id="chMonat"></div>
+      <p class="hint" id="mHinweis"></p>
       <div class="fragen hidden" data-fragen="monate"><h4>Forscherfrage</h4><p class="ff">In welchem Monat ist die Differenz am größten? Erwärmen sich eher die Sommer- oder die Wintermonate?</p></div>
     </div>
 
@@ -606,7 +611,7 @@ const waagrecht = (x0, x1, y, name, color, dash, width = 2) => linie([x0, x1], [
 const held = (id, wert, text, cls = '') => { $('#' + id).innerHTML = `<b class="${cls}">${esc(wert)}</b><span>${text}</span>`; };
 
 // ===================== Zustand & Daten =====================
-const S = {meta: {}, st: null, sid: null, von: 0, bis: 0, refVon: 0, refBis: 0, tab: 'trend', ltab: 'trend', aufl: 'jahr', schw: 'heiss', monat: 6, vgl: [], vglModus: 'abs', scheibe: 30, dschritt: 0, besucht: new Set(), opt: {tGlatt: true, tRef: true, tLin: false, tPerz: false, vDE: true, vLand: false, vGlatt: true}};
+const S = {meta: {}, st: null, sid: null, von: 0, bis: 0, refVon: 0, refBis: 0, tab: 'trend', ltab: 'trend', aufl: 'jahr', schw: 'heiss', monat: 6, mAnsicht: 'monat', vgl: [], vglModus: 'abs', scheibe: 30, dschritt: 0, besucht: new Set(), opt: {tGlatt: true, tRef: true, tLin: false, tPerz: false, vDE: true, vLand: false, vGlatt: true}};
 const cache = {};
 const holeJSON = url => cache[url] || (cache[url] = fetch(url).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); }));
 const pfad = (k, n) => `data/${k}/p${String(n).padStart(3, '0')}.json`;
@@ -844,6 +849,7 @@ $('#segSchwelle').addEventListener('click', e => { const b = e.target.closest('b
 $('#segVgl').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.vglModus = b.dataset.m; zeichneAnalyse(); });
 $('#selMonat').innerHTML = MONATE.map((m, i) => `<option value="${i}">${m}</option>`).join('');
 $('#selMonat').addEventListener('change', e => { S.monat = +e.target.value; zeichneAnalyse(); });
+$('#segMonate').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.mAnsicht = b.dataset.m; zeichneAnalyse(); });
 $('#rScheibe').addEventListener('input', e => { S.scheibe = +e.target.value; $('#oScheibe').textContent = S.scheibe + ' Jahre'; neuZeichnen(); });
 
 // Zeitraum-Regler
@@ -931,12 +937,21 @@ function aMonate() {
   const st = S.st, nb = Math.max(S.von, S.bis - 29), g1 = gang(st, 'tm', S.refVon, S.refBis), g2 = gang(st, 'tm', nb, S.bis);
   const diff = g1.map((v, i) => ok(v) && ok(g2[i]) ? g2[i] - v : null), mx = diff.reduce((a, v, i) => ok(v) && (a < 0 || v > diff[a]) ? i : a, -1);
   if (mx >= 0) held('hMonat', `${MONATE[mx]}: ${vz(diff[mx])} °C`, `Größte Differenz der Monatsmittel zwischen den letzten 30 Jahren (${nb}–${S.bis}) und dem Referenzzeitraum ${refText()}.`, diff[mx] > 0 ? 'warmtxt' : 'coldtxt'); else $('#hMonat').innerHTML = '';
-  plot('chJahresgang', [linie(MK, g1, `Referenzzeitraum ${refText()}`, F.ref, {mode: 'lines+markers', line: {color: F.ref, width: 3, dash: 'dash'}, hovertemplate: '%{y:.1f} °C'}), linie(MK, g2, `Letzte 30 Jahre (${nb}–${S.bis})`, F.ink, {mode: 'lines+markers', line: {color: F.ink, width: 3}, hovertemplate: '%{y:.1f} °C'})], {xaxis: {title: {text: ''}, type: 'category'}, yaxis: {title: {text: 'Temperatur (°C)'}}});
-  $('#selMonat').value = S.monat;
-  const x = [], y = []; for (let j = S.von; j <= S.bis; j++) { x.push(j); y.push(monatswert(st, 'tm', j, S.monat)); }
-  const g = linreg(x, y), tr = [linie(x, y, MONATE[S.monat] + '-Mittel', F.ink, {mode: 'markers', marker: {color: F.ink, size: 6}, hovertemplate: '%{y:.1f} °C'})];
-  if (g) tr.push(linie(x, x.map(v => g.m * v + g.b), `Lineare Trendlinie (${vz(g.m * 10, 2)} °C pro 10 Jahre)`, F.lin, {line: {color: F.lin, width: 3}, hoverinfo: 'skip'}));
-  plot('chMonat', tr, {yaxis: {title: {text: 'Temperatur (°C)'}}});
+  $$('#segMonate button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === S.mAnsicht));
+  const el = $('#chMonat'), vgl = S.mAnsicht === 'vergleich';
+  $('#lblMonat').classList.toggle('hidden', vgl);
+  if (vgl) {
+    $('#mHinweis').textContent = `Differenz der Monatsmittel: letzte 30 Jahre (${nb}–${S.bis}) minus Referenzzeitraum ${refText()}. Positive Differenzen rot, negative blau. Ein Tippen auf einen Balken zeigt diesen Monat einzeln.`;
+    plot('chMonat', [{x: MK, y: diff, type: 'bar', marker: {color: diff.map(v => v > 0 ? F.warm : F.cold)}, customdata: diff.map(v => ok(v) ? vz(v, 2) : '–'), hovertemplate: '%{x}: %{customdata} °C<extra></extra>'}], {showlegend: false, hovermode: 'closest', bargap: 0.25, xaxis: {title: {text: ''}, type: 'category'}, yaxis: {title: {text: 'Differenz (°C)'}, zeroline: true, zerolinecolor: F.ink}});
+  } else {
+    $('#selMonat').value = S.monat;
+    const x = [], y = []; for (let j = S.von; j <= S.bis; j++) { x.push(j); y.push(monatswert(st, 'tm', j, S.monat)); }
+    const g = linreg(x, y), tr = [linie(x, y, MONATE[S.monat] + '-Mittel', F.ink, {mode: 'markers', marker: {color: F.ink, size: 6}, hovertemplate: '%{y:.1f} °C'})];
+    if (g) tr.push(linie(x, x.map(v => g.m * v + g.b), 'Lineare Trendlinie', F.lin, {line: {color: F.lin, width: 3}, hoverinfo: 'skip'}));
+    $('#mHinweis').textContent = g ? `Jeder Punkt zeigt das Monatsmittel (${MONATE[S.monat]}) eines Jahres. Steigung der linearen Trendlinie: ${vz(g.m * 10, 2)}\u00a0°C pro 10 Jahre.` : '';
+    plot('chMonat', tr, {yaxis: {title: {text: 'Temperatur (°C)'}}});
+  }
+  if (el.on && !el.dataset.klick) { el.dataset.klick = 1; el.on('plotly_click', d => { if (S.mAnsicht !== 'vergleich' || !d.points.length) return; S.monat = d.points[0].pointIndex; S.mAnsicht = 'monat'; zeichneAnalyse(); }); }
 }
 function aRegen() {
   const st = S.st, r = reihe(st, 'rr', S.von, S.bis), hat = r.y.some(ok);
