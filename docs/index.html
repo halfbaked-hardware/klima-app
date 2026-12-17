@@ -1132,13 +1132,13 @@ function lMonate() {
   plot('lchMon', tr, {showlegend: false, hovermode: 'closest', xaxis: {range: [1799.5, 1805.5], dtick: 1}, yaxis: {title: {text: 'Monatsmittel Januar (°C)'}, range: [-6, 5]}});
 }
 $('#lMonKn').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'lMonTrend') { lern.monTrend = !lern.monTrend; b.setAttribute('aria-pressed', lern.monTrend); } else toggleKnopf(lern.mon, +b.dataset.j, b); lMonate(); });
-const SCH_TITEL = ['1 · Jahresmittel 1801–1830', '2 · In 5-Jahres-Zeitscheiben', '3 · Jede Zeitscheibe als Boxplot', '4 · Nur noch die Boxplots'];
+const SCH_TITEL = ['1 · Jahresmittel 1801–1830 als Punkte', '2 · Einteilung in Zeitscheiben von 5 Jahren', '3 · Boxplot je Zeitscheibe mit Einzelwerten', '4 · Boxplots ohne Einzelwerte'];
 function lScheiben() {
   const r = reihe(KA, 'tm', 1801, 1830), grp = r.x.map(j => Math.floor((j - 1801) / 5)), lab = g => `${1801 + g * 5}–${1805 + g * 5}`, fa = VF().concat(['#16a085']);
   $('#lSchTitel').textContent = SCH_TITEL[lern.sch];
   $('#lSchZurueck').disabled = lern.sch === 0; $('#lSchWeiter').disabled = lern.sch === 3;
   let tr;
-  if (lern.sch === 0) tr = [linie(r.x, r.y, 'Jahresmittel', F.ref, {mode: 'lines+markers', marker: {size: 6}, hovertemplate: '%{x}: %{y:.1f} °C<extra></extra>'})];
+  if (lern.sch === 0) tr = [linie(r.x, r.y, 'Jahresmittel', F.ink, {mode: 'markers', marker: {size: 11, color: F.ink}, hovertemplate: '%{x}: %{y:.1f} °C<extra></extra>'})];
   else if (lern.sch === 1) tr = [0, 1, 2, 3, 4, 5].map(g => ({x: r.x.filter((_, i) => grp[i] === g), y: r.y.filter((_, i) => grp[i] === g), type: 'scatter', mode: 'markers', name: lab(g), marker: {size: 11, color: fa[g]}, hovertemplate: '%{x}: %{y:.1f} °C<extra></extra>'}));
   else tr = [0, 1, 2, 3, 4, 5].map(g => ({y: r.y.filter((_, i) => grp[i] === g), x: r.y.filter((_, i) => grp[i] === g).map(() => lab(g)), type: 'box', name: lab(g), boxpoints: lern.sch === 2 ? 'all' : false, jitter: 0.3, pointpos: 0, marker: {color: fa[g], size: 7}, line: {color: fa[g]}, hoveron: 'points', hovertemplate: '%{y:.2f} °C<extra></extra>'}));
   plot('lchSch', tr, {showlegend: lern.sch === 1, hovermode: 'closest', xaxis: lern.sch >= 2 ? {type: 'category', title: {text: ''}} : {}, yaxis: {title: {text: 'Temperatur (°C)'}, range: [7.5, 12.5]}});
