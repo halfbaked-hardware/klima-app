@@ -10,7 +10,7 @@
 @font-face{font-family:Lato;font-weight:400;font-display:swap;src:url(lib/fonts/lato-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Lato;font-weight:700;font-display:swap;src:url(lib/fonts/lato-latin-700-normal.woff2) format("woff2")}
 /* Farben: Rot und Blau sind NUR fuer warm/kalt in den Daten reserviert. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16202b);--ink:light-dark(#2c3e50,#e3e9ef);--muted:light-dark(#566573,#a9b7c6);--line:light-dark(#dce4ec,#2b3a4b);--panel:light-dark(#f2f5f7,#1f2c3a);--brand:light-dark(#2c3e50,#22313f);--brand-dark:light-dark(#1a252f,#141d27);--akzent:light-dark(#18bc9c,#2fd3b3);--akzent-text:light-dark(#117a65,#48e0c0);--frage:light-dark(#e69b16,#f5b041);--warm:light-dark(#c0392b,#ff6f61);--cold:light-dark(#2471a3,#5dade2);--ref:light-dark(#7f8c8d,#9aa9b8);--lin:light-dark(#8e44ad,#c39bd3);--wasser:light-dark(#2e86c1,#5dade2);--land:light-dark(#f7f9fa,#1f2c3a);--nachbar:light-dark(#e1e7eb,#111922);--ok:light-dark(#1e8449,#58d68d);--warn:light-dark(#b9770e,#f5b041)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16202b);--ink:light-dark(#2c3e50,#e3e9ef);--muted:light-dark(#566573,#a9b7c6);--line:light-dark(#dce4ec,#2b3a4b);--panel:light-dark(#f2f5f7,#1f2c3a);--brand:light-dark(#2c3e50,#22313f);--brand-dark:light-dark(#1a252f,#141d27);--akzent:light-dark(#18bc9c,#2fd3b3);--akzent-text:light-dark(#117a65,#48e0c0);--frage:light-dark(#e69b16,#f5b041);--warm:light-dark(#c0392b,#ff6f61);--cold:light-dark(#2471a3,#5dade2);--ref:light-dark(#7f8c8d,#9aa9b8);--lin:light-dark(#8e44ad,#c39bd3);--wasser:light-dark(#2e86c1,#5dade2);--land:light-dark(#f7f9fa,#1f2c3a);--nachbar:light-dark(#e1e7eb,#111922);--hilfe:light-dark(#e74c3c,#ff6f61);--ok:light-dark(#1e8449,#58d68d);--warn:light-dark(#b9770e,#f5b041)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Lato,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
@@ -22,6 +22,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--akzent);outline-offset:2px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:4px;border:2px solid var(--brand);background:var(--brand);color:#fff;font-size:16px;font-weight:700;text-decoration:none}
 .btn:hover{filter:brightness(1.15)}.btn:disabled{opacity:.35;cursor:default;filter:none}
+.btn.hilfe{background:var(--hilfe);border-color:var(--hilfe);color:#fff}
 .btn.rand{background:var(--bg);color:var(--ink);border-color:var(--line)}.btn.rand:hover{border-color:var(--ink);filter:none}
 .btn svg{width:20px;height:20px;flex:none}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
@@ -825,7 +826,7 @@ $$('[data-knoepfe]').forEach(k => {
     b.addEventListener('click', () => { const auf = fr.classList.toggle('hidden') === false; b.setAttribute('aria-expanded', auf); if (auf) { analyseCheck(t); fr.scrollIntoView({behavior: 'smooth', block: 'nearest'}); } });
     k.appendChild(b);
   }
-  if (HILFE_ZU[t]) { const h = document.createElement('button'); h.className = 'btn rand'; h.innerHTML = BUCH + 'Erklärung'; h.addEventListener('click', () => oeffneDrawer(HILFE_ZU[t])); k.appendChild(h); }
+  if (HILFE_ZU[t]) { const h = document.createElement('button'); h.className = 'btn hilfe'; h.innerHTML = BUCH + 'Erklärung'; h.addEventListener('click', () => oeffneDrawer(HILFE_ZU[t])); k.appendChild(h); }
 });
 $('#stepper').innerHTML = SCHRITTE.map(([k, n], i) => `<button data-t="${k}"><i>${i + 1}</i>${n}${k === 'scheiben' ? '<span class="profi">Profi</span>' : ''}</button>`).join('');
 $('#stepper').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; geheZu(b.dataset.t); });
