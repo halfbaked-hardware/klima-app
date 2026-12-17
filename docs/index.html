@@ -192,7 +192,7 @@ nav.haupt a.aus{opacity:.4;pointer-events:none}
 .loesung{margin:12px 0 0;border-top:1px solid var(--line);padding-top:8px}
 .loesung summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:6px;color:var(--warn)}
 .loesung .held{margin:6px 0 0}.loesung .held b{font-size:32px}
-.fragen{border:2px solid var(--frage);border-radius:6px;padding:14px 16px;margin:14px 0;background:var(--bg)}
+.fragen{border:2px solid var(--frage);border-radius:6px;padding:14px 16px;margin:8px 0 14px;background:var(--bg)}
 .fragen h4{margin:0 0 4px;font-size:15px;color:var(--warn)}
 .fragen .ff{font-weight:700;margin:0 0 8px}
 .fbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px 4px 4px;border:2px solid var(--frage);border-radius:999px;background:var(--bg);color:var(--ink);font-size:15px;font-weight:700}
@@ -831,6 +831,7 @@ $$('[data-knoepfe]').forEach(k => {
   if (fr) {
     const panel = k.closest('[data-p]'), hd = panel && panel.querySelector('.held');
     if (hd) { const det = document.createElement('details'); det.className = 'loesung'; det.innerHTML = '<summary>Auflösung anzeigen</summary>'; det.appendChild(hd); fr.appendChild(det); }
+    const kopf = k.closest('.paneelkopf'); if (kopf) kopf.after(fr);
     const chk = document.createElement('div'); chk.className = 'check'; chk.id = 'ac-' + t; chk.style.marginTop = '12px'; fr.appendChild(chk);
     const b = document.createElement('button'); b.className = 'fbtn'; b.setAttribute('aria-expanded', 'false'); b.innerHTML = FICON + '<span>Fragen</span>';
     b.addEventListener('click', () => { const auf = fr.classList.toggle('hidden') === false; b.setAttribute('aria-expanded', auf); if (auf) { analyseCheck(t); fr.scrollIntoView({behavior: 'smooth', block: 'nearest'}); } });
