@@ -2,7 +2,7 @@
 
 Eine Lern-App für Schulklassen (Klasse 10-13): Die Schüler*innen wählen auf einer Karte eine Wetterstation des Deutschen Wetterdienstes und untersuchen Temperatur, Schwellentage und Niederschlag – mit Trend, Temperaturanomalie, Warming Stripes, Zeitscheiben, Stationsvergleich und Lerneinheiten mit Übungen.
 
-Weiterentwicklung der Karlsruher Klima-App (R/Shiny) von Kay Burger, Engin Kardas und Tobias Ludwig.
+Weiterentwicklung der Karlsruher Klima-App (R/Shiny) von Dr. Kay Burger, Jun.-Prof. Dr. Engin Kardas und Prof. Dr. El Hamdani-Ludwig.
 
 Die App ist eine reine Webseite: Sie läuft komplett im Browser, braucht keinen Server und wird kostenlos über **GitHub Pages** veröffentlicht.
 
