@@ -1141,7 +1141,7 @@ function lScheiben() {
   if (lern.sch === 0) tr = [linie(r.x, r.y, 'Jahresmittel', F.ink, {mode: 'markers', marker: {size: 11, color: F.ink}, hovertemplate: '%{x}: %{y:.1f} °C<extra></extra>'})];
   else if (lern.sch === 1) tr = [0, 1, 2, 3, 4, 5].map(g => ({x: r.x.filter((_, i) => grp[i] === g), y: r.y.filter((_, i) => grp[i] === g), type: 'scatter', mode: 'markers', name: lab(g), marker: {size: 11, color: fa[g]}, hovertemplate: '%{x}: %{y:.1f} °C<extra></extra>'}));
   else tr = [0, 1, 2, 3, 4, 5].map(g => ({y: r.y.filter((_, i) => grp[i] === g), x: r.y.filter((_, i) => grp[i] === g).map(() => lab(g)), type: 'box', name: lab(g), boxpoints: lern.sch === 2 ? 'all' : false, jitter: 0.3, pointpos: 0, marker: {color: fa[g], size: 7}, line: {color: fa[g]}, hoveron: 'points', hovertemplate: '%{y:.2f} °C<extra></extra>'}));
-  plot('lchSch', tr, {showlegend: lern.sch === 1, hovermode: 'closest', xaxis: lern.sch >= 2 ? {type: 'category', title: {text: ''}} : {}, yaxis: {title: {text: 'Temperatur (°C)'}, range: [7.5, 12.5]}});
+  plot('lchSch', tr, {showlegend: lern.sch === 1, hovermode: 'closest', xaxis: lern.sch >= 2 ? {type: 'category', title: {text: ''}} : {}, yaxis: {title: {text: 'Jahresmittel (°C)'}, range: [7.5, 12.5]}});
 }
 $('#lSchZurueck').addEventListener('click', () => { lern.sch = Math.max(0, lern.sch - 1); lScheiben(); });
 $('#lSchWeiter').addEventListener('click', () => { lern.sch = Math.min(3, lern.sch + 1); lScheiben(); });
