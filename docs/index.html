@@ -294,14 +294,14 @@ select{min-height:44px;padding:6px 10px;border-radius:4px;border:2px solid var(-
     </div>
 
     <div data-p="anomalie" class="hidden">
-      <div class="paneelkopf"><div><h3>Die Temperaturanomalie</h3><p>Abweichung der Jahresmitteltemperatur vom Referenzwert. Positive Anomalien sind rot, negative blau dargestellt.</p></div><div class="kopfknoepfe" data-knoepfe="anomalie"></div></div>
+      <div class="paneelkopf"><div><h3>Die Temperaturanomalie</h3><p>Abweichung der Jahresmitteltemperatur vom Referenzwert. Positive Temperaturanomalien sind rot, negative blau dargestellt.</p></div><div class="kopfknoepfe" data-knoepfe="anomalie"></div></div>
       <div class="held" id="hAnom"></div>
       <div class="chart" id="chAnom"></div>
-      <div class="fragen hidden" data-fragen="anomalie"><h4>Forscherfrage</h4><p class="ff">Wie viele der letzten 20 Jahre weisen eine positive Anomalie auf? Wie sieht es im gleichen Zeitraum 100 Jahre früher aus (sofern die Messreihe so weit zurückreicht)?</p></div>
+      <div class="fragen hidden" data-fragen="anomalie"><h4>Forscherfrage</h4><p class="ff">Wie viele der letzten 20 Jahre weisen eine positive Temperaturanomalie auf? Wie sieht es im gleichen Zeitraum 100 Jahre früher aus (sofern die Messreihe so weit zurückreicht)?</p></div>
     </div>
 
     <div data-p="stripes" class="hidden">
-      <div class="paneelkopf"><div><h3>Warming Stripes</h3><p>Farbliche Darstellung der Temperaturanomalie: Jeder Streifen steht für ein Jahr. Positive Anomalien sind rot, negative blau; je dunkler die Farbe, desto größer der Betrag der Anomalie.</p></div><div class="kopfknoepfe" data-knoepfe="stripes"></div></div>
+      <div class="paneelkopf"><div><h3>Warming Stripes</h3><p>Farbliche Darstellung der Temperaturanomalie: Jeder Streifen steht für ein Jahr. Positive Temperaturanomalien sind rot, negative blau; je dunkler die Farbe, desto größer der Betrag der Temperaturanomalie.</p></div><div class="kopfknoepfe" data-knoepfe="stripes"></div></div>
       <svg class="streifen" id="anaStreifen" style="height:260px;border-radius:4px;margin-top:16px" role="img" aria-label="Warming Stripes der Station"></svg>
       <div class="streifenlabel"><span id="stVon"></span><span id="stInfo">Für Details auf einen Streifen tippen.</span><span id="stBis"></span></div>
       <div class="fragen hidden" data-fragen="stripes"><h4>Forscherfrage</h4><p class="ff">Vergleiche die Warming Stripes deiner Station mit denen für Deutschland (farbiger Streifen unter der Navigationsleiste). Welche Gemeinsamkeiten und Unterschiede erkennst du?</p></div>
@@ -463,11 +463,11 @@ body.mit-drawer main .wrap{margin-right:max(20px,calc(480px + 20px));margin-left
     </div>
 
     <div data-lp="anomalie" class="hidden">
-      <div class="merke">Eine <b>Temperaturanomalie</b> ist die Abweichung der Temperatur von einem langjährigen Mittelwert, dem Referenzwert: <b>Anomalie = Jahresmittel − Referenzwert</b>.</div>
+      <div class="merke">Eine <b>Temperaturanomalie</b> ist die Abweichung der Temperatur von einem langjährigen Mittelwert, dem Referenzwert: <b>Temperaturanomalie = Jahresmittel − Referenzwert</b>.</div>
       <div class="lern-grid">
         <div class="aufgabe">
           <p>Vervollständige die Tabelle, indem du die Differenz zwischen Jahresmittel und Referenzwert (hier 10 °C) bestimmst. Wenn alle Werte stimmen, erscheint das Diagramm.</p>
-          <table><thead><tr><th>Jahr</th><th>Mittel</th><th>Referenz</th><th>Anomalie</th></tr></thead><tbody id="lAnomTab"></tbody></table>
+          <table><thead><tr><th>Jahr</th><th>Mittel</th><th>Referenz</th><th>Temperatur&shy;anomalie</th></tr></thead><tbody id="lAnomTab"></tbody></table>
           <p class="hint">Übungszahlen, keine echten Messwerte.</p>
           <p id="lAnomFeedback" aria-live="polite"></p>
         </div>
@@ -477,11 +477,11 @@ body.mit-drawer main .wrap{margin-right:max(20px,calc(480px + 20px));margin-left
     </div>
 
     <div data-lp="stripes" class="hidden">
-      <div class="merke"><b>Warming Stripes</b> stellen die Temperaturanomalie farblich dar: Positiven Anomalien wird Rot, negativen Blau zugeordnet. Je größer der Betrag der Anomalie, desto dunkler die Farbe.</div>
+      <div class="merke"><b>Warming Stripes</b> stellen die Temperaturanomalie farblich dar: Positiven Temperaturanomalien wird Rot, negativen Blau zugeordnet. Je größer der Betrag der Temperaturanomalie, desto dunkler die Farbe.</div>
       <div class="lern-grid">
         <div><div style="overflow-x:auto"><table id="lStripesTab"></table></div><p class="hint">Referenzwert: Mittel 1800–1830.</p></div>
         <div>
-          <p>Färbe die Streifen anhand der Anomalien in der Tabelle selbst ein. Ein Tippen wechselt zwischen Rot und Blau.</p>
+          <p>Färbe die Streifen anhand der Temperaturanomalien in der Tabelle selbst ein. Ein Tippen wechselt zwischen Rot und Blau.</p>
           <svg class="streifen" id="lStreifen" style="height:180px;border-radius:4px" role="img" aria-label="Streifen zum Einfärben, 1800 bis 1805"></svg>
           <div class="streifenlabel" id="lStreifenJahre"></div>
           <p class="check-fb" id="lStreifenFb" aria-live="polite"></p>
@@ -597,7 +597,7 @@ function streifen(svg, jahre, anom, info) {
   const lim = Math.max(1.2, ...anom.filter(ok).map(Math.abs));
   svg.setAttribute('viewBox', `0 0 ${n} 1`); svg.setAttribute('preserveAspectRatio', 'none');
   svg.innerHTML = jahre.map((j, i) => `<rect x="${i}" y="0" width="1.04" height="1" fill="${ok(anom[i]) ? skala(anom[i] / lim) : '#9aa5b1'}" data-i="${i}"><title>${j}: ${ok(anom[i]) ? vz(anom[i]) + ' °C' : 'keine Daten'}</title></rect>`).join('');
-  if (info) { const zeig = e => { const r = e.target.closest('rect'); if (!r) return; const i = +r.dataset.i; info.textContent = `${jahre[i]}: ${ok(anom[i]) ? 'Anomalie ' + vz(anom[i]) + ' °C' : 'keine vollständigen Daten'}`; }; svg.onmousemove = zeig; svg.onclick = zeig; }
+  if (info) { const zeig = e => { const r = e.target.closest('rect'); if (!r) return; const i = +r.dataset.i; info.textContent = `${jahre[i]}: ${ok(anom[i]) ? 'Temperaturanomalie ' + vz(anom[i]) + ' °C' : 'keine vollständigen Daten'}`; }; svg.onmousemove = zeig; svg.onclick = zeig; }
 }
 
 // Diagramme
@@ -644,7 +644,7 @@ const region = land => LANDREGION[land] || land;
 function deReihe(reg) { const a = DE.tm_jahr[reg]; if (!a) return null; return {x: a.map((_, i) => DE.y0 + i), y: a}; }
 
 // Fortschritt
-const SCHRITTE = [['trend', 'Trend'], ['anomalie', 'Anomalie'], ['stripes', 'Warming Stripes'], ['monate', 'Monate'], ['schwelle', 'Schwellentage'], ['scheiben', 'Zeitscheiben'], ['regen', 'Niederschlag'], ['vergleich', 'Vergleichen'], ['fazit', 'Auf einen Blick']];
+const SCHRITTE = [['trend', 'Trend'], ['anomalie', 'Temperaturanomalie'], ['stripes', 'Warming Stripes'], ['monate', 'Monate'], ['schwelle', 'Schwellentage'], ['scheiben', 'Zeitscheiben'], ['regen', 'Niederschlag'], ['vergleich', 'Vergleichen'], ['fazit', 'Auf einen Blick']];
 const GESAMT = 3 + SCHRITTE.length;
 function besuche(k) { S.besucht.add(k); const f = $('#fortschritt'); f.classList.toggle('hidden', !S.sid); f.querySelector('i').style.width = Math.min(100, S.besucht.size / GESAMT * 100) + '%'; f.title = `Dein Fortschritt: ${S.besucht.size} von ${GESAMT} Schritten angesehen`; }
 
@@ -930,8 +930,8 @@ function aAnom() {
   if (!ok(ref)) { held('hAnom', '–', 'Im Referenzzeitraum gibt es keine vollständigen Jahre. Passe oben den Zeitraum an.'); Plotly.purge('chAnom'); return; }
   const a = r.y.map(v => ok(v) ? v - ref : null);
   const p = r.x.map((x, i) => [x, a[i]]).filter(q => ok(q[1])).slice(-20), warm = p.filter(q => q[1] > 0).length;
-  held('hAnom', `${warm} von ${p.length}`, `der letzten Jahre mit vollständigen Daten weisen eine positive Anomalie auf (Referenzwert ${fmt(ref)} °C, ${refText()}).`, 'warmtxt');
-  plot('chAnom', [{x: r.x, y: a, type: 'bar', marker: {color: a.map(v => v > 0 ? F.warm : F.cold)}, customdata: a.map(v => vz(v, 2)), hovertemplate: '%{x}: %{customdata} °C<extra></extra>'}], {showlegend: false, hovermode: 'closest', bargap: 0.1, yaxis: {title: {text: 'Abweichung (°C)'}, zeroline: true, zerolinecolor: F.ink}});
+  held('hAnom', `${warm} von ${p.length}`, `der letzten Jahre mit vollständigen Daten weisen eine positive Temperaturanomalie auf (Referenzwert ${fmt(ref)} °C, ${refText()}).`, 'warmtxt');
+  plot('chAnom', [{x: r.x, y: a, type: 'bar', marker: {color: a.map(v => v > 0 ? F.warm : F.cold)}, customdata: a.map(v => vz(v, 2)), hovertemplate: '%{x}: %{customdata} °C<extra></extra>'}], {showlegend: false, hovermode: 'closest', bargap: 0.1, yaxis: {title: {text: 'Temperaturanomalie (°C)'}, zeroline: true, zerolinecolor: F.ink}});
 }
 function aStripes() {
   const st = S.st, r = reihe(st, 'tm', S.von, S.bis), ref = refMittel(st, 'tm');
@@ -1081,12 +1081,12 @@ $('#lTrendUnter').addEventListener('click', e => { const b = e.target.closest('b
 $('#lTrendKn').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; toggleKnopf(lern.trend, b.dataset.k, b); lTrend(); });
 
 const UEB = [[1900, 6], [1901, 7], [1902, 10], [1903, 13]];
-$('#lAnomTab').innerHTML = UEB.map(([j, t], i) => `<tr><td>${j}</td><td>${t} °C</td><td>10 °C</td><td><input inputmode="decimal" aria-label="Anomalie ${j}" data-i="${i}"></td></tr>`).join('');
+$('#lAnomTab').innerHTML = UEB.map(([j, t], i) => `<tr><td>${j}</td><td>${t} °C</td><td>10 °C</td><td><input inputmode="decimal" aria-label="Temperaturanomalie ${j}" data-i="${i}"></td></tr>`).join('');
 function lAnom() {
   const ins = $$('#lAnomTab input'); let alle = true; const fb = [];
   ins.forEach((inp, i) => { const v = zahl(inp.value), soll = UEB[i][1] - 10; inp.classList.remove('richtig', 'falsch'); if (v === null || Number.isNaN(v)) { alle = false; return; } if (Math.abs(v - soll) < 1e-9) inp.classList.add('richtig'); else { inp.classList.add('falsch'); alle = false; fb.push(`Überprüfe ${UEB[i][0]}.`); } });
   $('#lAnomFeedback').textContent = alle ? 'Alles richtig! Rechts siehst du das Diagramm.' : fb.join(' ');
-  if (alle) plot('lchAnom', [{x: UEB.map(u => String(u[0])), y: UEB.map(u => u[1] - 10), type: 'bar', marker: {color: UEB.map(u => u[1] - 10 > 0 ? F.warm : F.cold)}, customdata: UEB.map(u => vz(u[1] - 10, 0)), hovertemplate: '%{x}: %{customdata} °C<extra></extra>'}], {showlegend: false, hovermode: 'closest', xaxis: {type: 'category'}, yaxis: {title: {text: 'Anomalie (°C)'}, zeroline: true, zerolinecolor: F.ink}});
+  if (alle) plot('lchAnom', [{x: UEB.map(u => String(u[0])), y: UEB.map(u => u[1] - 10), type: 'bar', marker: {color: UEB.map(u => u[1] - 10 > 0 ? F.warm : F.cold)}, customdata: UEB.map(u => vz(u[1] - 10, 0)), hovertemplate: '%{x}: %{customdata} °C<extra></extra>'}], {showlegend: false, hovermode: 'closest', xaxis: {type: 'category'}, yaxis: {title: {text: 'Temperaturanomalie (°C)'}, zeroline: true, zerolinecolor: F.ink}});
   else Plotly.purge('lchAnom');
 }
 $('#lAnomTab').addEventListener('input', lAnom);
@@ -1094,7 +1094,7 @@ $('#lAnomTab').addEventListener('input', lAnom);
 const lst = {wahl: [], loesung: false};
 function lStripes() {
   const ref = mean(reihe(KA, 'tm', 1800, 1830).y), r = reihe(KA, 'tm', 1800, 1805), a = r.y.map(v => Math.round((v - ref) * 10) / 10);
-  $('#lStripesTab').innerHTML = '<thead><tr><th>Jahr</th><th>Mittel</th><th>Anomalie</th></tr></thead><tbody>' + r.x.map((j, i) => `<tr><td>${j}</td><td>${fmt(r.y[i])} °C</td><td class="${a[i] > 0 ? 'warmtxt' : 'coldtxt'}"><b>${vz(a[i])} °C</b></td></tr>`).join('') + '</tbody>';
+  $('#lStripesTab').innerHTML = '<thead><tr><th>Jahr</th><th>Mittel</th><th>Temperatur&shy;anomalie</th></tr></thead><tbody>' + r.x.map((j, i) => `<tr><td>${j}</td><td>${fmt(r.y[i])} °C</td><td class="${a[i] > 0 ? 'warmtxt' : 'coldtxt'}"><b>${vz(a[i])} °C</b></td></tr>`).join('') + '</tbody>';
   const svg = $('#lStreifen'), FB = {rot: '#d6604d', blau: '#4393c3'}, fb = $('#lStreifenFb');
   $('#lStreifenJahre').innerHTML = r.x.map(j => `<span>${j}</span>`).join('');
   if (lst.loesung) { streifen(svg, r.x, a); return; }
@@ -1157,8 +1157,8 @@ function mc(el, key, q) {
   };
 }
 mc($('#lcTrend1'), 'x', {f: 'Wozu dient der gleitende Mittelwert über 5 Jahre?', o: ['Er ersetzt fehlende Messwerte', 'Er glättet kurzfristige Schwankungen, sodass der Trend sichtbar wird', 'Er erhöht die Messgenauigkeit'], r: 1, e: 'Die Schwankungen von Jahr zu Jahr werden geglättet, die langfristige Entwicklung wird erkennbar.'});
-mc($('#lcTrend2'), 'x', {f: 'Ein Jahresmittel liegt oberhalb der Linie des Referenzwerts. Was bedeutet das?', o: ['Es liegt über dem Mittelwert des Referenzzeitraums', 'Es ist das höchste Jahresmittel der Messreihe', 'Seine Anomalie ist negativ'], r: 0, e: 'Die Anomalie dieses Jahres ist positiv.'});
-mc($('#lcAnom'), 'x', {f: 'Ein Jahr hat eine Anomalie von −1,5 °C. Was heißt das?', o: ['Das Jahresmittel war −1,5 °C', 'Das Jahr war 1,5 °C wärmer als der Referenzwert', 'Das Jahr war 1,5 °C kälter als der Referenzwert'], r: 2, e: 'Negative Anomalien werden blau dargestellt.'});
+mc($('#lcTrend2'), 'x', {f: 'Ein Jahresmittel liegt oberhalb der Linie des Referenzwerts. Was bedeutet das?', o: ['Es liegt über dem Mittelwert des Referenzzeitraums', 'Es ist das höchste Jahresmittel der Messreihe', 'Seine Temperaturanomalie ist negativ'], r: 0, e: 'Die Temperaturanomalie dieses Jahres ist positiv.'});
+mc($('#lcAnom'), 'x', {f: 'Ein Jahr hat eine Temperaturanomalie von −1,5 °C. Was heißt das?', o: ['Das Jahresmittel war −1,5 °C', 'Das Jahr war 1,5 °C wärmer als der Referenzwert', 'Das Jahr war 1,5 °C kälter als der Referenzwert'], r: 2, e: 'Negative Temperaturanomalien werden blau dargestellt.'});
 mc($('#lcSch'), 'x', {f: 'Was zeigt der Strich in der Mitte des Kastens?', o: ['Den höchsten Wert', 'Den Median', 'Die Anzahl der Jahre'], r: 1, e: 'Die Hälfte der Jahre liegt darunter, die andere darüber.'});
 const ZAEHL = [27.5, 31.2, 29.9, 30.0, 33.4, 24.1, 30.8, 28.6, 26.0, 31.5];
 $('#lZaehlChips').innerHTML = ZAEHL.map(v => `<span>${fmt(v)} °C</span>`).join('');
@@ -1178,7 +1178,7 @@ function analyseCheck(t) {
   const st = S.st, key = [S.sid, S.von, S.bis, S.refVon, S.refBis, S.schw].join('|'), el = $('#ac-' + t); if (!st || !el) return;
   let q = null;
   if (t === 'trend') { const j = jahrFrage(reihe(st, 'tm', S.von, S.bis), true); if (j) q = {f: 'Lies ab: In welchem Jahr war es im gewählten Zeitraum am wärmsten?', o: j.o, r: j.r, e: `${j.best[0]} war mit ${fmt(j.best[1])} °C das wärmste Jahr.`}; }
-  else if (t === 'anomalie') { const ref = refMittel(st, 'tm'), r = reihe(st, 'tm', S.von, S.bis), p = r.x.map((j, i) => [j, r.y[i]]).filter(x => ok(x[1])).slice(-10); if (ok(ref) && p.length === 10) { const n = p.filter(x => x[1] > ref).length, o = [...new Set([n, n - 3, n + 3, n <= 5 ? n + 6 : n - 6].filter(v => v >= 0 && v <= 10))].sort((a, b) => a - b); q = {f: `Zähle: Wie viele der letzten 10 Jahre (${p[0][0]}–${p[9][0]}) waren wärmer als der Referenzwert?`, o: o.map(String), r: o.indexOf(n), e: `${n} von 10 Jahren weisen eine positive Anomalie auf.`}; } }
+  else if (t === 'anomalie') { const ref = refMittel(st, 'tm'), r = reihe(st, 'tm', S.von, S.bis), p = r.x.map((j, i) => [j, r.y[i]]).filter(x => ok(x[1])).slice(-10); if (ok(ref) && p.length === 10) { const n = p.filter(x => x[1] > ref).length, o = [...new Set([n, n - 3, n + 3, n <= 5 ? n + 6 : n - 6].filter(v => v >= 0 && v <= 10))].sort((a, b) => a - b); q = {f: `Zähle: Wie viele der letzten 10 Jahre (${p[0][0]}–${p[9][0]}) waren wärmer als der Referenzwert?`, o: o.map(String), r: o.indexOf(n), e: `${n} von 10 Jahren weisen eine positive Temperaturanomalie auf.`}; } }
   else if (t === 'schwelle') { const j = jahrFrage(reihe(st, S.schw, S.von, S.bis), true), name = SCHW[S.schw][0]; if (j && j.best[1] > 0) q = {f: `Lies ab: In welchem Jahr gab es die meisten ${name.replace('heiße', 'heißen')}?`, o: j.o, r: j.r, e: `${j.best[0]} gab es ${j.best[1]} ${name}.`}; }
   else if (t === 'monate') { const nb = Math.max(S.von, S.bis - 29), g1 = gang(st, 'tm', S.refVon, S.refBis), g2 = gang(st, 'tm', nb, S.bis), d = g1.map((v, i) => ok(v) && ok(g2[i]) ? g2[i] - v : null); if (d.every(ok)) { const ord = d.map((v, m) => [m, v]).sort((a, b) => b[1] - a[1]), o = [ord[0][0], ord[6][0], ord[11][0]].sort((a, b) => a - b); q = {f: 'Lies ab: In welchem Monat ist der Abstand zwischen den beiden Linien am größten?', o: o.map(m => MONATE[m]), r: o.indexOf(ord[0][0]), e: `Im ${MONATE[ord[0][0]]}: ${vz(ord[0][1])} °C.`}; } }
   else if (t === 'regen') { const j = jahrFrage(reihe(st, 'rr', S.von, S.bis), false); if (j) q = {f: 'Lies ab: Welches Jahr war im gewählten Zeitraum am trockensten?', o: j.o, r: j.r, e: `${j.best[0]} fielen nur ${fmt(j.best[1], 0)} mm.`}; }
