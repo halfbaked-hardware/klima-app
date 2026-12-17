@@ -148,7 +148,7 @@ nav.haupt a.aus{opacity:.4;pointer-events:none}
   <div class="wrap">
     <div class="kopf"><p class="ueber" id="datenUeber"></p><h2 id="datenTitel">Die Klimareihe</h2><div id="datenBanner"></div></div>
     <div class="schirm" data-schirm="0">
-      <p>An dieser Station wird jeden Tag gemessen: der <b>Mittelwert der Temperatur (Tmittel)</b>, die <b>höchste (Tmax)</b> und die <b>niedrigste Temperatur (Tmin)</b> und der <b>Niederschlag</b>. Tabelle 1 zeigt die ersten Messwerte.</p>
+      <p>An dieser Station wird jeden Tag gemessen: der <b>Mittelwert der Temperatur (T<sub>mittel</sub>)</b>, die <b>höchste (T<sub>max</sub>)</b> und die <b>niedrigste Temperatur (T<sub>min</sub>)</b> und der <b>Niederschlag</b>. Tabelle 1 zeigt die ersten Messwerte.</p>
       <p class="hint" style="margin-bottom:4px">Tabelle 1 · Temperaturen in °C</p>
       <div style="overflow-x:auto"><table id="beispielTab"></table></div>
       <p style="margin-top:16px">Aus einzelnen Zahlen kann man noch nichts über das Klima sagen. Im nächsten Schritt zeichnen wir alle Messwerte in ein Diagramm.</p>
@@ -278,11 +278,11 @@ select{min-height:44px;padding:6px 10px;border-radius:4px;border:2px solid var(-
     <div data-p="schwelle" class="hidden">
       <div class="paneelkopf"><div><h3>Schwellentage</h3><p>Wie oft ist es richtig heiß oder kalt? Wähle aus, welche Tage gezählt werden.</p></div><div class="kopfknoepfe" data-knoepfe="schwelle"></div></div>
       <div class="seg" role="group" aria-label="Art der Schwellentage" id="segSchwelle" style="margin-top:12px">
-        <button data-s="heiss" aria-pressed="true">Heiße Tage (Tmax ≥ 30 °C)</button>
-        <button data-s="sommer" aria-pressed="false">Sommertage (Tmax ≥ 25 °C)</button>
-        <button data-s="tropen" aria-pressed="false">Tropennächte (Tmin ≥ 20 °C)</button>
-        <button data-s="frost" aria-pressed="false">Frosttage (Tmin &lt; 0 °C)</button>
-        <button data-s="eis" aria-pressed="false">Eistage (Tmax &lt; 0 °C)</button>
+        <button data-s="heiss" aria-pressed="true">Heiße Tage (T<sub>max</sub> ≥ 30 °C)</button>
+        <button data-s="sommer" aria-pressed="false">Sommertage (T<sub>max</sub> ≥ 25 °C)</button>
+        <button data-s="tropen" aria-pressed="false">Tropennächte (T<sub>min</sub> ≥ 20 °C)</button>
+        <button data-s="frost" aria-pressed="false">Frosttage (T<sub>min</sub> &lt; 0 °C)</button>
+        <button data-s="eis" aria-pressed="false">Eistage (T<sub>max</sub> &lt; 0 °C)</button>
       </div>
       <div class="held" id="hSchwelle"></div>
       <div class="chart" id="chSchwelle"></div>
@@ -487,7 +487,7 @@ body.mit-drawer main .wrap{margin-right:max(20px,calc(480px + 20px));margin-left
     </div>
 
     <div data-lp="schwelle" class="hidden">
-      <div class="merke"><b>Schwellentage</b> sind Tage, an denen die Temperatur eine Grenze über- oder unterschreitet. An einem <b>heißen Tag</b> erreicht die Höchsttemperatur (Tmax) mindestens 30 °C.</div>
+      <div class="merke"><b>Schwellentage</b> sind Tage, an denen die Temperatur eine Grenze über- oder unterschreitet. An einem <b>heißen Tag</b> erreicht die Höchsttemperatur (T<sub>max</sub>) mindestens 30 °C.</div>
       <div class="lern-grid">
         <div><div style="overflow-x:auto"><table id="lSchwTab"></table></div><p>Für jedes Jahr zählt man die heißen Tage. Tippe auf die Jahre, um sie einzuzeichnen.</p></div>
         <div><div class="toggles" id="lSchwKn" style="margin:0 0 4px"></div><div class="chart" id="lchSchw" style="height:300px"></div></div>
@@ -786,7 +786,7 @@ async function zeichneDaten() {
   besuche('k' + S.dschritt);
   if (!S.st) return;
   const b = S.st.beispiel || [];
-  $('#beispielTab').innerHTML = '<thead><tr><th>Datum</th><th>Tmittel</th><th>Tmax</th><th>Tmin</th></tr></thead><tbody>' + b.map(r => `<tr><td>${esc(r[0])}</td><td>${fmt(r[1])}</td><td>${fmt(r[2])}</td><td>${fmt(r[3])}</td></tr>`).join('') + '<tr><td>…</td><td>…</td><td>…</td><td>…</td></tr></tbody>';
+  $('#beispielTab').innerHTML = '<thead><tr><th>Datum</th><th>T<sub>mittel</sub></th><th>T<sub>max</sub></th><th>T<sub>min</sub></th></tr></thead><tbody>' + b.map(r => `<tr><td>${esc(r[0])}</td><td>${fmt(r[1])}</td><td>${fmt(r[2])}</td><td>${fmt(r[3])}</td></tr>`).join('') + '<tr><td>…</td><td>…</td><td>…</td><td>…</td></tr></tbody>';
   if (S.dschritt !== 1) return;
   $$('#segAufl button').forEach(x => x.setAttribute('aria-pressed', x.dataset.a === S.aufl));
   const st = S.st, hin = $('#auflHinweis');
