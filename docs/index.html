@@ -882,7 +882,7 @@ function dualZeigen(id, a, b) {
   const sk = d.querySelector('.skala');
   if (sk.dataset.k !== min + '-' + max) { sk.dataset.k = min + '-' + max; const st = [5, 10, 20, 25, 50, 100].find(x => x >= span / 5) || 100, w = []; for (let j = Math.ceil(min / st) * st; j <= max; j += st) w.push(j); sk.innerHTML = w.map(j => `<span style="left:${(j - min) / span * 100}%">${j}</span>`).join(''); }
 }
-function ausgaben() { dualZeigen('dualZeit', S.von, S.bis); dualZeigen('dualRef', S.refVon, S.refBis); $('#zrText').textContent = `Daten ${S.von}–${S.bis} · Referenz ${refText()}`; $('#oScheibe').textContent = S.scheibe + ' Jahre'; }
+function ausgaben() { dualZeigen('dualZeit', S.von, S.bis); dualZeigen('dualRef', S.refVon, S.refBis); $('#zrText').textContent = S.tab === 'scheiben' ? `Daten ${S.von}–${S.bis}` : `Daten ${S.von}–${S.bis} · Referenz ${refText()}`; $('#oScheibe').textContent = S.scheibe + ' Jahre'; }
 let rafA = 0; const neuZeichnen = () => { cancelAnimationFrame(rafA); rafA = requestAnimationFrame(zeichneAnalyse); };
 [['#rVon', 'von'], ['#rBis', 'bis'], ['#rRefVon', 'refVon'], ['#rRefBis', 'refBis']].forEach(([s, k]) => $(s).addEventListener('input', e => {
   let v = +e.target.value;
@@ -902,6 +902,7 @@ function zeichneAnalyse() {
   $('#anaUeber').textContent = `Schritt 3 · Analysen · Station ${m.name} (${m.land})`;
   $('#anaTitel').textContent = `Wird es in ${m.name.replace(/\s*\(seit 1779\)/, '')} wärmer?`;
   $('#anaBanner').innerHTML = banner(m);
+  $('#zeitraum .ref').classList.toggle('hidden', S.tab === 'scheiben'); ausgaben();
   const i = idx(S.tab);
   besuche('a:' + S.tab);
   $$('#stepper button').forEach(b => { b.classList.toggle('besucht', S.besucht.has('a:' + b.dataset.t)); if (b.dataset.t === S.tab) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
