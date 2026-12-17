@@ -206,12 +206,12 @@ nav.haupt a.aus{opacity:.4;pointer-events:none}
 .check-opt button:disabled{cursor:default}
 .check-fb{margin:10px 0 0;font-size:15px}.check-fb:empty{display:none}
 .check-fb.ok{color:var(--ok)}.check-fb.nein{color:var(--ink)}
-.zeitraum{margin:18px 0 0;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.zeitraum{margin:4px 0 18px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
 .zeitraum summary{cursor:pointer;padding:12px 16px;min-height:44px;font-weight:700;list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
 .zeitraum summary::-webkit-details-marker{display:none}
 .zeitraum summary::before{content:"▸";transition:transform .2s}.zeitraum[open] summary::before{transform:rotate(90deg)}
 .zeitraum summary span{font-weight:400;color:var(--muted)}
-.steuer{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px 36px;padding:4px 20px 16px}
+.steuer{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:4px 36px;padding:0 20px 8px}
 .rtitel{font-weight:700;font-size:15px}
 .dual{--f:var(--brand);position:relative;height:82px;margin:0 28px}
 .ref .dual{--f:var(--ref)}
@@ -243,6 +243,30 @@ select{min-height:44px;padding:6px 10px;border-radius:4px;border:2px solid var(-
   <div class="wrap">
     <div class="kopf"><p class="ueber" id="anaUeber"></p><h2 id="anaTitel">Wird es wärmer?</h2><div id="anaBanner"></div></div>
     <nav class="stepper" id="stepper" aria-label="Analyseschritte"></nav>
+
+    <details class="zeitraum" id="zeitraum" open>
+      <summary>Zeitraum <span id="zrText"></span></summary>
+      <div class="steuer">
+        <div>
+          <span class="rtitel">Zeitraum der Daten</span>
+          <div class="dual" id="dualZeit">
+            <div class="spur"><div class="fill" title="Ziehen verschiebt den ganzen Zeitraum"></div></div>
+            <output class="blase a"></output><output class="blase b"></output>
+            <input type="range" id="rVon" aria-label="Zeitraum von"><input type="range" id="rBis" aria-label="Zeitraum bis">
+            <div class="skala"></div>
+          </div>
+        </div>
+        <div class="ref">
+          <span class="rtitel">{refz}Referenzzeitraum</span>
+          <div class="dual" id="dualRef">
+            <div class="spur"><div class="fill" title="Ziehen verschiebt den ganzen Zeitraum"></div></div>
+            <output class="blase a"></output><output class="blase b"></output>
+            <input type="range" id="rRefVon" aria-label="Referenzzeitraum von"><input type="range" id="rRefBis" aria-label="Referenzzeitraum bis">
+            <div class="skala"></div>
+          </div>
+        </div>
+      </div>
+    </details>
 
     <div data-p="trend">
       <div class="paneelkopf"><div><h3>Der Trend der Jahresmittel</h3><p>Jahresmitteltemperaturen mit Trend und Referenzwert.</p></div><div class="kopfknoepfe" data-knoepfe="trend"></div></div>
@@ -349,30 +373,6 @@ select{min-height:44px;padding:6px 10px;border-radius:4px;border:2px solid var(-
       <div class="blick" id="blick"></div>
     </div>
 
-    <details class="zeitraum" id="zeitraum">
-      <summary>Zeitraum anpassen <span id="zrText"></span></summary>
-      <div class="steuer">
-        <div>
-          <span class="rtitel">Zeitraum der Daten</span>
-          <div class="dual" id="dualZeit">
-            <div class="spur"><div class="fill" title="Ziehen verschiebt den ganzen Zeitraum"></div></div>
-            <output class="blase a"></output><output class="blase b"></output>
-            <input type="range" id="rVon" aria-label="Zeitraum von"><input type="range" id="rBis" aria-label="Zeitraum bis">
-            <div class="skala"></div>
-          </div>
-        </div>
-        <div class="ref">
-          <span class="rtitel">{refz}Referenzzeitraum</span>
-          <div class="dual" id="dualRef">
-            <div class="spur"><div class="fill" title="Ziehen verschiebt den ganzen Zeitraum"></div></div>
-            <output class="blase a"></output><output class="blase b"></output>
-            <input type="range" id="rRefVon" aria-label="Referenzzeitraum von"><input type="range" id="rRefBis" aria-label="Referenzzeitraum bis">
-            <div class="skala"></div>
-          </div>
-          <p class="hint" style="margin:0">Der Referenzwert ist der Mittelwert über diesen Zeitraum. Üblich ist die Klimanormalperiode 1961–1990.</p>
-        </div>
-      </div>
-    </details>
 
     <div class="schritte-unten">
       <button class="btn rand" id="aZurueck"></button>
@@ -914,7 +914,7 @@ function aTrend() {
 }
 function aAnom() {
   const st = S.st, r = reihe(st, 'tm', S.von, S.bis), ref = refMittel(st, 'tm');
-  if (!ok(ref)) { held('hAnom', '–', 'Im Referenzzeitraum gibt es keine vollständigen Jahre. Passe unten den Zeitraum an.'); Plotly.purge('chAnom'); return; }
+  if (!ok(ref)) { held('hAnom', '–', 'Im Referenzzeitraum gibt es keine vollständigen Jahre. Passe oben den Zeitraum an.'); Plotly.purge('chAnom'); return; }
   const a = r.y.map(v => ok(v) ? v - ref : null);
   const p = r.x.map((x, i) => [x, a[i]]).filter(q => ok(q[1])).slice(-20), warm = p.filter(q => q[1] > 0).length;
   held('hAnom', `${warm} von ${p.length}`, `der letzten Jahre mit vollständigen Daten weisen eine positive Anomalie auf (Referenzwert ${fmt(ref)} °C, ${refText()}).`, 'warmtxt');
