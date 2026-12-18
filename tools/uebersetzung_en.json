@@ -557,5 +557,11 @@
  "Jahresmittel 1801–1830 als Punkte": "Annual means 1801–1830 as points",
  "Einteilung in Zeitscheiben von 5 Jahren": "Division into 5-year time slices",
  "Boxplot je Zeitscheibe mit Einzelwerten": "Box plot per time slice with individual values",
- "Boxplots ohne Einzelwerte": "Box plots without individual values"
+ "Boxplots ohne Einzelwerte": "Box plots without individual values",
+ "data:image/svg+xml;charset=utf-8,": null,
+ "bold 28px Lato, Arial, sans-serif": null,
+ "image/png": null,
+ "<div class=\"bildleiste\"><button type=\"button\" class=\"bildknopf\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3v12m0 0-5-5m5 5 5-5M4 19h16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>Als Bild speichern</button></div>": "<div class=\"bildleiste\"><button type=\"button\" class=\"bildknopf\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3v12m0 0-5-5m5 5 5-5M4 19h16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>Save as image</button></div>",
+ "20px Lato, Arial, sans-serif": null,
+ "Arial, Helvetica, sans-serif": null
 }

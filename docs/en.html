@@ -206,6 +206,10 @@ nav.haupt a.aus{opacity:.4;pointer-events:none}
 .lg-pkt{width:6px;height:6px;border-radius:50%;background:var(--ink);opacity:.55}
 .beispiel{margin:16px 0 4px;font-size:17px}
 .loesung .denk{margin:8px 0 4px}
+.bildleiste{display:flex;justify-content:flex-end;margin:2px 0 6px}
+.bildknopf{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--muted);font:inherit;font-size:14px;padding:6px 4px;cursor:pointer}
+.bildknopf:hover{color:var(--brand);text-decoration:underline}
+.bildknopf svg{width:16px;height:16px}
 .loesung{margin:12px 0 0;border-top:1px solid var(--line);padding-top:8px}
 .loesung summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:6px;color:var(--warn)}
 .loesung .held{margin:6px 0 0}.loesung .held b{font-size:32px}
@@ -627,6 +631,45 @@ function plot(id, traces, lay = {}, cfg = {}) {
   if (lay.legend) L.legend = Object.assign({}, base.legend, lay.legend);
   Plotly.react(el, traces, L, Object.assign({displayModeBar: false, responsive: true}, cfg));
 }
+// ===================== Diagramme als Bild speichern =====================
+function dateiname(t) { return t.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80) || 'diagramm'; }
+function bildTitel(el) {
+  const panel = el.closest('[data-p]'), h = panel ? panel.querySelector('h3') : null, m = S.meta[S.sid];
+  if (!h) return $('#v-daten h2') ? $('#v-daten h2').textContent.trim() : (m ? m.name : '');
+  const teile = [h.textContent.trim()];
+  if (m) teile.push(m.name);
+  if (el.closest('#v-analysen')) teile.push(`${S.von}–${S.bis}`);
+  return teile.filter(Boolean).join(' · ');
+}
+function herunterladen(url, titel) { const a = document.createElement('a'); a.href = url; a.download = dateiname(titel) + '.png'; document.body.appendChild(a); a.click(); a.remove(); }
+async function bildSpeichern(el) {
+  const titel = bildTitel(el), dunkel = '#2c3e50', grau = '#dde2e7';
+  if (el.tagName.toLowerCase() === 'svg') {
+    const k = el.cloneNode(true), B = 1600, H = 450, oben = 70;
+    k.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); k.setAttribute('width', B - 80); k.setAttribute('height', H - oben - 70); k.removeAttribute('style');
+    const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(k));
+    await img.decode();
+    const c = document.createElement('canvas'); c.width = B; c.height = H; const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, B, H); g.fillStyle = dunkel; g.font = 'bold 28px Lato, Arial, sans-serif'; g.fillText(titel, 40, 46);
+    g.drawImage(img, 40, oben, B - 80, H - oben - 70);
+    g.font = '20px Lato, Arial, sans-serif'; g.fillText(String(S.von), 40, H - 26); g.textAlign = 'right'; g.fillText(String(S.bis), B - 40, H - 26);
+    herunterladen(c.toDataURL('image/png'), titel); return;
+  }
+  if (!el.data || !window.Plotly) return;
+  const L = JSON.parse(JSON.stringify(el.layout));
+  Object.assign(L, {paper_bgcolor: '#fff', plot_bgcolor: '#fff', title: {text: titel, x: 0.01, xanchor: 'left', font: {size: 22, color: dunkel}},
+    font: Object.assign({}, L.font, {color: dunkel, size: 16, family: 'Arial, Helvetica, sans-serif'}), margin: Object.assign({}, L.margin, {t: 70, l: 80, r: 30, b: 130}),
+    legend: Object.assign({}, L.legend, {orientation: 'h', x: 0, y: -0.14, yanchor: 'top', font: {color: dunkel}})});
+  Object.keys(L).filter(k => /^[xy]axis/.test(k)).forEach(k => Object.assign(L[k], {gridcolor: grau, linecolor: grau, zerolinecolor: '#9aa5b1', tickfont: {color: dunkel}, title: Object.assign({}, L[k].title, {font: {color: dunkel}})}));
+  if (L.xaxis && L.xaxis.title && !L.xaxis.title.text && el.closest('#v-analysen') && !L.xaxis.tickvals) L.xaxis.title.text = 'Year';
+  const url = await Plotly.toImage({data: el.data, layout: L}, {format: 'png', width: 1400, height: 760, scale: 1});
+  herunterladen(url, titel);
+}
+document.querySelectorAll('#v-daten .chart, #v-analysen .chart, #anaStreifen').forEach(el => {
+  el.insertAdjacentHTML('afterend', '<div class="bildleiste"><button type="button" class="bildknopf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Save as image</button></div>');
+  el.nextElementSibling.querySelector('button').addEventListener('click', () => bildSpeichern(el).catch(() => {}));
+});
+
 const linie = (x, y, name, color, extra = {}) => Object.assign({x, y, name, type: 'scatter', mode: 'lines', line: {color, width: 2}, connectgaps: false}, extra);
 const waagrecht = (x0, x1, y, name, color, dash, width = 2) => linie([x0, x1], [y, y], name, color, {line: {color, width, dash}, hoverinfo: 'skip'});
 const held = (id, wert, text, cls = '') => { $('#' + id).innerHTML = `<b class="${cls}">${esc(wert)}</b><span>${text}</span>`; };
