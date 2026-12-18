@@ -206,6 +206,7 @@ nav.haupt a.aus{opacity:.4;pointer-events:none}
 .lg-pkt{width:6px;height:6px;border-radius:50%;background:var(--ink);opacity:.55}
 .beispiel{margin:16px 0 4px;font-size:17px}
 .loesung .denk{margin:8px 0 4px}
+.js-plotly-plot .modebar-group{background:transparent!important}.js-plotly-plot .modebar{opacity:.55}.js-plotly-plot:hover .modebar{opacity:1}.js-plotly-plot .modebar-btn path{fill:var(--muted)!important}
 .bildleiste{display:flex;justify-content:flex-end;margin:2px 0 6px}
 .bildknopf{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--muted);font:inherit;font-size:14px;padding:6px 4px;cursor:pointer}
 .bildknopf:hover{color:var(--brand);text-decoration:underline}
@@ -616,20 +617,26 @@ function streifen(svg, jahre, anom, info) {
 }
 
 // Diagramme
+// Mit Maus: Bereich aufziehen zum Vergrößern, Doppelklick setzt zurück. Auf Tablets bleibt Wischen zum Scrollen frei; dort helfen die Knöpfe +/−.
+const MAUS = matchMedia('(pointer: fine)').matches;
+if (window.Plotly && document.documentElement.lang === 'de') Plotly.register({moduleType: 'locale', name: 'de', dictionary: {
+  'Zoom': 'Bereich vergrößern', 'Pan': 'Verschieben', 'Zoom in': 'Vergrößern', 'Zoom out': 'Verkleinern', 'Reset axes': 'Ansicht zurücksetzen',
+  'Double-click to zoom back out': 'Doppelklick: zurück zur Gesamtansicht'}, format: {decimal: ',', thousands: '.'}});
 function plot(id, traces, lay = {}, cfg = {}) {
   const el = document.getElementById(id); if (!el || !window.Plotly) return;
   const n = schmal();
   const base = {
     paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', separators: ',.',
     font: {family: 'Lato, Helvetica Neue, Arial, sans-serif', size: n ? 13 : 14, color: F.ink},
-    margin: {l: 54, r: 12, t: 10, b: n ? 40 : 46}, hovermode: 'x unified', dragmode: false,
+    margin: {l: 54, r: 12, t: 10, b: n ? 40 : 46}, hovermode: 'x unified', dragmode: MAUS ? 'zoom' : false,
     legend: n ? {orientation: 'h', x: 0, y: -0.2, yanchor: 'top', bgcolor: 'rgba(0,0,0,0)'} : {orientation: 'h', x: 0, y: 1.02, yanchor: 'bottom', bgcolor: 'rgba(0,0,0,0)'},
     hoverlabel: {bgcolor: F.bg, bordercolor: F.ink, font: {family: 'Lato, sans-serif', size: 15, color: F.ink}, namelength: -1}
   };
   const ax = {gridcolor: F.line, zeroline: false, linecolor: F.line, automargin: true};
   const L = Object.assign({}, base, lay, {xaxis: Object.assign({}, ax, {title: {text: n ? '' : 'Jahr'}}, lay.xaxis || {}), yaxis: Object.assign({}, ax, {hoverformat: '.2f'}, lay.yaxis || {})});
   if (lay.legend) L.legend = Object.assign({}, base.legend, lay.legend);
-  Plotly.react(el, traces, L, Object.assign({displayModeBar: false, responsive: true}, cfg));
+  Plotly.react(el, traces, L, Object.assign({responsive: true, displayModeBar: true, displaylogo: false, locale: document.documentElement.lang, doubleClick: 'reset',
+    modeBarButtons: [MAUS ? ['zoom2d', 'pan2d', 'zoomIn2d', 'zoomOut2d', 'resetScale2d'] : ['zoomIn2d', 'zoomOut2d', 'pan2d', 'resetScale2d']]}, cfg));
 }
 // ===================== Diagramme als Bild speichern =====================
 function dateiname(t) { return t.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80) || 'diagramm'; }
