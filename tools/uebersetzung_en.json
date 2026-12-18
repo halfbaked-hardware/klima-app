@@ -341,9 +341,6 @@
  "Die Analyseverfahren werden hier an Beispielen aus der Karlsruher Klimareihe erklärt, einer der ältesten Messreihen Deutschlands (seit 1779). In den Analysen lassen sich die Erklärungen auch neben dem eigenen Diagramm öffnen.": "The analysis methods are explained here using examples from the Karlsruhe climate record, one of the oldest measurement records in Germany (since 1779). In the analyses, the explanations can also be opened next to your own chart.",
  "Lade Beispieldaten …": "Loading example data …",
  "Beispieldaten konnten nicht geladen werden.": "Example data could not be loaded.",
- "1 · Trend": "1 · Trend",
- "2 · Referenzwert": "2 · Reference value",
- "3 · Perzentile": "3 · Percentiles",
  "Ein <b>Trend</b> beschreibt die langfristige Entwicklung einer Größe, unabhängig von kurzfristigen Schwankungen.": "A <b>trend</b> describes the long-term development of a quantity, independent of short-term fluctuations.",
  "Im Diagramm siehst du die Jahresmittel der Karlsruher Klimareihe von 1800 bis 1830. Durch einen gleitenden Mittelwert über 5 Jahre – den Mittelwert aus dem jeweiligen Jahr und den je zwei Jahren davor und danach – werden die Schwankungen geglättet und der Trend wird sichtbar. Drücke auf „Trend“.": "The chart shows the annual means of the Karlsruhe climate record from 1800 to 1830. A 5-year moving average – the mean of each year and the two years before and after it – smooths the fluctuations and makes the trend visible. Press “Trend”.",
  "Der <b>Referenzwert</b> ist der Mittelwert über einen langen Zeitraum, den <b>Referenzzeitraum</b>. Er dient als Vergleichsgröße.": "The <b>reference value</b> is the mean over a long period, the <b>reference period</b>. It serves as the basis for comparison.",
@@ -401,10 +398,6 @@
  "Sommertage: Jeder heiße Tag ist auch ein Sommertag.": "Summer days: every hot day is also a summer day.",
  "Richtig! 5 heiße Tage und 9 Sommertage.": "Correct! 5 hot days and 9 summer days.",
  "Bei <b>Zeitscheiben</b> wird nicht der gesamte Zeitraum betrachtet, sondern der Zeitraum in kleinere Intervalle aufgeteilt, z. B. 1801–1805, 1806–1810. Ein <b>Boxplot</b> zeigt die Verteilung der Werte einer Zeitscheibe: Die Box umfasst die mittleren 50 % der Werte, der Strich in der Box ist der Median.": "With <b>time slices</b>, the whole period is not considered at once; instead it is divided into smaller intervals, e.g. 1801–1805, 1806–1810. A <b>box plot</b> shows the distribution of the values in a time slice: the box covers the middle 50 % of the values, the line in the box is the median.",
- "1 · Jahresmittel 1801–1830 als Punkte": "1 · Annual means 1801–1830 as points",
- "2 · Einteilung in Zeitscheiben von 5 Jahren": "2 · Division into 5-year time slices",
- "3 · Boxplot je Zeitscheibe mit Einzelwerten": "3 · Box plot per time slice with individual values",
- "4 · Boxplots ohne Einzelwerte": "4 · Box plots without individual values",
  "Weiter →": "Next →",
  "Wozu dient der gleitende Mittelwert über 5 Jahre?": "What is the 5-year moving average for?",
  "Er ersetzt fehlende Messwerte": "It replaces missing measurements",
@@ -560,5 +553,9 @@
  "check-fb nein": null,
  "heiße": null,
  "heißen": null,
- "(prefers-color-scheme: dark)": null
+ "(prefers-color-scheme: dark)": null,
+ "Jahresmittel 1801–1830 als Punkte": "Annual means 1801–1830 as points",
+ "Einteilung in Zeitscheiben von 5 Jahren": "Division into 5-year time slices",
+ "Boxplot je Zeitscheibe mit Einzelwerten": "Box plot per time slice with individual values",
+ "Boxplots ohne Einzelwerte": "Box plots without individual values"
 }

@@ -445,9 +445,9 @@ body.mit-drawer main .wrap{margin-right:max(20px,calc(480px + 20px));margin-left
 
     <div data-lp="trend" class="hidden">
       <div class="unter" role="tablist" id="lTrendUnter">
-        <button data-u="0" aria-selected="true">1 · Trend</button>
-        <button data-u="1" aria-selected="false">2 · Reference value</button>
-        <button data-u="2" aria-selected="false">3 · Percentiles</button>
+        <button data-u="0" aria-selected="true">Trend</button>
+        <button data-u="1" aria-selected="false">Reference value</button>
+        <button data-u="2" aria-selected="false">Percentiles</button>
       </div>
       <div class="lern-grid">
         <div>
@@ -1172,7 +1172,7 @@ function lMonate() {
   plot('lchMon', tr, {showlegend: false, hovermode: 'closest', xaxis: {range: [1799.5, 1805.5], dtick: 1}, yaxis: {title: {text: 'Monthly mean January (°C)'}, range: [-6, 5]}});
 }
 $('#lMonKn').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'lMonTrend') { lern.monTrend = !lern.monTrend; b.setAttribute('aria-pressed', lern.monTrend); } else toggleKnopf(lern.mon, +b.dataset.j, b); lMonate(); });
-const SCH_TITEL = ['1 · Annual means 1801–1830 as points', '2 · Division into 5-year time slices', '3 · Box plot per time slice with individual values', '4 · Box plots without individual values'];
+const SCH_TITEL = ['Annual means 1801–1830 as points', 'Division into 5-year time slices', 'Box plot per time slice with individual values', 'Box plots without individual values'];
 function lScheiben() {
   const r = reihe(KA, 'tm', 1801, 1830), grp = r.x.map(j => Math.floor((j - 1801) / 5)), lab = g => `${1801 + g * 5}–${1805 + g * 5}`, fa = VF().concat(['#16a085']);
   $('#lSchTitel').textContent = SCH_TITEL[lern.sch];
