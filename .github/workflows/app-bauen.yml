@@ -8,7 +8,7 @@ name: App bauen und DWD-Daten aktualisieren
 on:
   push:
     branches: [main]
-    paths: ['tools/**', '.github/workflows/app-bauen.yml']
+    paths: ['tools/**', '!tools/uebersetz*', '.github/workflows/app-bauen.yml']
   schedule:
     - cron: '17 3 15 2,8 *'
   workflow_dispatch:

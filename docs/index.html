@@ -53,7 +53,9 @@ table{border-collapse:collapse;font-size:15px}td,th{padding:7px 14px;text-align:
 header.top{background:var(--brand);color:#fff;position:sticky;top:0;z-index:900}
 header.top .wrap{display:flex;align-items:stretch;gap:0 16px;min-height:56px}
 header.top .name{display:flex;align-items:center;font-size:19px;color:#fff;text-decoration:none;white-space:nowrap;margin-right:auto}
-nav.haupt{display:flex;overflow-x:auto;scrollbar-width:none}
+nav.haupt{display:flex;overflow-x:auto;scrollbar-width:none;order:1}
+.sprache{order:2;align-self:center;color:#fff;border:1.5px solid rgba(255,255,255,.65);border-radius:4px;padding:3px 9px;font-size:13px;font-weight:700;letter-spacing:.04em;text-decoration:none}
+.sprache:hover{color:var(--akzent);border-color:var(--akzent)}
 nav.haupt a{flex:none;color:#fff;text-decoration:none;padding:0 14px;min-height:56px;display:flex;align-items:center;gap:6px;font-size:15px}
 nav.haupt a i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;font-size:12px;font-weight:700}
 nav.haupt a:hover{color:var(--akzent)}
@@ -61,11 +63,12 @@ nav.haupt a[aria-current=page]{background:var(--brand-dark);color:var(--akzent)}
 nav.haupt a.aus{opacity:.4;pointer-events:none}
 .kopfstreifen{height:10px}
 .fortschritt{height:4px;background:var(--line)}.fortschritt i{display:block;height:100%;width:0;background:var(--akzent);transition:width .4s}
-@media(max-width:800px){header.top .wrap{flex-wrap:wrap;padding:0}header.top .name{padding:10px 16px 0;min-height:0}nav.haupt{width:100%}nav.haupt a{min-height:46px;padding:0 12px}}
+@media(max-width:800px){header.top .wrap{flex-wrap:wrap;padding:0}header.top .name{padding:10px 16px 0;min-height:0}.sprache{order:0;margin:10px 16px 0 0}nav.haupt{width:100%}nav.haupt a{min-height:46px;padding:0 12px}}
 </style>
 <header class="top">
   <div class="wrap">
     <a class="name" href="#start">Klima-App Deutschland</a>
+    <a class="sprache" href="en.html" data-sprache="en" title="English version">EN</a>
     <nav class="haupt" aria-label="Bereiche">
       <a href="#start" data-v="start"><i>1</i><span id="navStation">Station wählen</span></a>
       <a href="#daten" data-v="daten" class="aus"><i>2</i>Klimareihe</a>
@@ -1224,6 +1227,8 @@ function analyseCheck(t) {
   else if (t === 'regen') { const j = jahrFrage(reihe(st, 'rr', S.von, S.bis), false); if (j) q = {f: 'Lies ab: Welches Jahr war im gewählten Zeitraum am trockensten?', o: j.o, r: j.r, e: `${j.best[0]} fielen nur ${fmt(j.best[1], 0)} mm.`}; }
   mc(el, key, q);
 }
+
+$('.sprache').addEventListener('click', e => { e.currentTarget.href = e.currentTarget.getAttribute('href').split('#')[0] + location.hash; });
 
 // ===================== Fachbegriffe (Glossar) =====================
 const GLOSSAR = {

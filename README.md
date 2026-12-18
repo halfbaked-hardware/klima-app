@@ -11,10 +11,11 @@ Die App ist eine reine Webseite: Sie läuft komplett im Browser, braucht keinen 
 | Ordner | Inhalt |
 |---|---|
 | `docs/` | Die App selbst. `docs/index.html` enthält alle Texte, das Design und das Programm. |
+| `docs/en.html` | Englische Fassung – wird automatisch aus `index.html` erzeugt, nicht von Hand ändern. |
 | `docs/data/` | Aufbereitete Klimadaten (werden automatisch erzeugt – nicht von Hand ändern). |
 | `docs/lib/` | Programmbibliotheken (Karte, Diagramme) und die Schrift Lato (werden automatisch geholt). |
 | `tools/` | Skripte, die die DWD-Daten laden und aufbereiten, sowie die historische Karlsruher Klimareihe. |
-| `.github/workflows/` | Automatischer Ablauf „App bauen und DWD-Daten aktualisieren“. |
+| `.github/workflows/` | Automatische Abläufe „App bauen und DWD-Daten aktualisieren“ und „Englische Fassung bauen“. |
 
 ## Texte selbst ändern
 
@@ -35,6 +36,16 @@ Wo was steht:
 - **Farben:** ganz oben in der Datei, z. B. `--brand` (Dunkelblau, Knöpfe und Leiste), `--akzent` (Türkis, Navigation und Erklärungen), `--frage` (Orange, Fragen). `--warm` (Rot) und `--cold` (Blau) sind nur für warm/kalt in den Daten gedacht.
 
 Jede Änderung wird gespeichert und kann im Reiter „History“ der Datei wieder rückgängig gemacht werden. Größere Änderungen an Diagrammen oder Rechnungen am besten nicht direkt hier, sondern mit Hilfe vornehmen – ein falsches Zeichen im Programmteil kann die ganze Seite lahmlegen.
+
+## Englische Fassung
+
+Oben rechts in der App schaltet der Knopf **EN / DE** zwischen Deutsch und Englisch um. Die englische Seite `docs/en.html` wird automatisch erzeugt, sobald `docs/index.html` gespeichert wird (Ablauf „Englische Fassung bauen“, dauert etwa eine Minute).
+
+Die Übersetzungen stehen in `tools/uebersetzung_en.json`, jeweils als Paar `"deutscher Text": "englischer Text"`.
+
+- **Deutschen Text geändert?** Dann fehlt danach die Übersetzung dieser Stelle – sie bleibt auf der englischen Seite deutsch. Im Reiter **Actions** → „Englische Fassung bauen“ → letzter Lauf steht unter „Englische Fassung erzeugen“, welche Texte fehlen. In `tools/uebersetzung_en.json` den neuen deutschen Text (genau so, wie er in `index.html` steht) mit seiner Übersetzung eintragen.
+- **Englischen Text verbessern?** In `tools/uebersetzung_en.json` nur den rechten Teil ändern.
+- Einträge mit `null` sind Programmteile oder Eigennamen, die absichtlich nicht übersetzt werden.
 
 ## Daten
 
